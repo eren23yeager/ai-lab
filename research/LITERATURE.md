@@ -67,3 +67,8 @@
 - Zhou 等用同后续动作比较原始隐藏状态跨前缀接续，也观察到训练完的向量在新设置下并不总能直接用。SCIT 比较隐向量与注意力缓存，指出有些任务的状态分散于多个位置。状态交换因此需要指定交换的载荷和接收过程。 [Zhou 等 §4–5](https://arxiv.org/html/2610.19768#S4) · [SCIT §5.1](https://arxiv.org/html/2608.27265#S5.SS1)
 - Hidden APIs 通过事后选择操作检验可组成的内部接口。Jin 等区分了自然准确率与反事实响应性。这里要求同一自生成载荷支持接收者的多种不同末算子，并通过配对数据支持与训练监督研究其条件。 [Hidden APIs §3](https://arxiv.org/html/2607.27617#S3) · [Jin 等](https://arxiv.org/html/2607.06648#S3)
 - 输入对齐的网格状态重入已有非常相近的在审结果。该方向对离散接口的独特作用已有先例。本项目实验在等预算下观察到连续与离散接口都有效，主张应聚焦可复用状态与高阶支持的交互。 [Input-Aligned Grid-State Handoffs，在审](https://openreview.net/forum?id=ckZROrrI4T)
+
+## 公开字符串操作与开源模型
+
+- Yuan 等在 ICLR 2026 用函数组合验证原子技能迁移，并比较 RFT 与 RL。其公共 Python 实现是本轮操作的来源。本项目用不同的语义去重切分和数据支持，在 SFT 中对齐序列与计算，并单独控制中间标签。 [论文](https://openreview.net/forum?id=jt7oCtYqHE) · [固定源代码](https://github.com/PRIME-RL/RL-Compositionality/blob/dd9cd6608fa7dd9bd7ad59b9c98f6b07e24cafbd/examples/data_preprocess/string_data.py)
+- Rahmani 在程序世界模型上使用同一字符串操作库。§3.2 报告字符串随复合深度的下降，§3.3 做等价程序分解，§3.4 检查分词不连续。当前字符精确匹配和固定字符 token 框架用来控制输出分词开销。 [Debugging Code World Models](https://arxiv.org/html/2602.07672#S3.SS2)
