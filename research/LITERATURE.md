@@ -51,3 +51,11 @@
 - 表格基础模型。CALD 覆盖有害漂移预警，WeightedPFN 覆盖协变量权重，Weckstein 等已研究用 PFN 作为因果 nuisance。在没有新的可作用机制或可估计的反事实下不优先。 [CALD，2026-11-25](https://arxiv.org/abs/2611.34767) · [WeightedPFN，2026-11-22](https://arxiv.org/abs/2611.29789) · [Weckstein 等，2026-11](https://arxiv.org/abs/2611.11381)
 - 推理效率与评测。early exit 的部署流量异质性和 token fidelity 局限已有实证，推理配置变化下 conformal 分数分布失配已有研究。尚无超出近邻且双卡可快速验证的机制假设。 [Inference Depth，2026-09](https://arxiv.org/abs/2609.14144) · [Inference-Time Model Shift，2026-10](https://arxiv.org/abs/2610.28937) · [Routeability，2026-11-25](https://arxiv.org/abs/2611.34825)
 - 生成与训练效率。SubFlow 已将单步生成模式缺失定位到子模式平均，并做干预。Latent Feedback 近期比较了循环与开放语言模型的样本和计算效率。两条可做模型机制研究，但此次未找到比前三项更有区分力的干预。 [SubFlow，2026-04](https://arxiv.org/abs/2604.12273) · [Latent Feedback，2026-11-16](https://arxiv.org/abs/2611.20404)
+
+## 方向一深入阶段的增补
+
+- 直接监督与显式步骤。Ramesh 等在随机训练支持上比较直接与分步预测，附录解释原子覆盖与额外计算。Shih 等已研究可执行状态寄存器，§4 做反事实编辑。当前删去训练 token 和有效标签计数的差异，精确匹配支持的低阶频数来估计交互。 [Ramesh §4.3](https://arxiv.org/html/2311.12997#S4.SS3) · [Shih §4](https://arxiv.org/html/2606.29522#S4)
+- 模块可解和模型利用。Redhardt 的连通性允许两个训练程序只共享同位置的一个值。本项目在改变同上下文对比图时匹配了全部两两组合。Lippl 与 Stachenfeld 的固定表示核构成输入结构捷径的强对照。Tang 等已实证组合模型可通过 token remapping，不透明的神经实现仍需反事实测量。 [Redhardt A.1](https://arxiv.org/html/2507.07207#A1.SS1) · [Lippl–Stachenfeld §4.2](https://arxiv.org/html/2405.16391#S4.SS2) · [Tang 等](https://doi.org/10.1371/journal.pone.0340088)
+- 代数模型。群同步有成熟的相对变换和连通性工具。Duncan 与 Kileel 的高阶问题研究超边上的局部 quotient 测量。Zhang 与 Li 的群状态追踪已发现 coset/quotient 捷径，其定理使用 i.i.d. 全群输入。本项目的三轴设计用顺序乘积与固定的高阶共现做控制。 [Higher-order group synchronization](https://doi.org/10.1007/s40687-026-00627-w) · [Tracking States or Tracking Cosets?](https://arxiv.org/abs/2609.29951)
+- 中间监督与数据效率。Rajaraman 等已证明可查询中间状态的课程具有样本复杂度优势。选择性过程监督也有现成研究，单独最大化覆盖不能构成发表贡献。 [Learning to Reason with Curriculum II](https://arxiv.org/abs/2606.27721) · [代表性过程监督](https://arxiv.org/abs/2603.17815)
+- 外部任务。Pruthi 的可执行多类操作提供签名去重对照。Rahmani 的 Composition Zoo 覆盖 list、integer 和 string，可用于检验不可逆操作或跨数据类型的执行机制。 [Pruthi](https://arxiv.org/html/2611.13498) · [Pruthi 代码](https://github.com/KDL-umass/compositional-generalization-transformers) · [Composition Zoo](https://arxiv.org/html/2602.07672#S3.SS2)
