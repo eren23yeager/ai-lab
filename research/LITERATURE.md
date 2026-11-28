@@ -59,3 +59,11 @@
 - 代数模型。群同步有成熟的相对变换和连通性工具。Duncan 与 Kileel 的高阶问题研究超边上的局部 quotient 测量。Zhang 与 Li 的群状态追踪已发现 coset/quotient 捷径，其定理使用 i.i.d. 全群输入。本项目的三轴设计用顺序乘积与固定的高阶共现做控制。 [Higher-order group synchronization](https://doi.org/10.1007/s40687-026-00627-w) · [Tracking States or Tracking Cosets?](https://arxiv.org/abs/2609.29951)
 - 中间监督与数据效率。Rajaraman 等已证明可查询中间状态的课程具有样本复杂度优势。选择性过程监督也有现成研究，单独最大化覆盖不能构成发表贡献。 [Learning to Reason with Curriculum II](https://arxiv.org/abs/2606.27721) · [代表性过程监督](https://arxiv.org/abs/2603.17815)
 - 外部任务。Pruthi 的可执行多类操作提供签名去重对照。Rahmani 的 Composition Zoo 覆盖 list、integer 和 string，可用于检验不可逆操作或跨数据类型的执行机制。 [Pruthi](https://arxiv.org/html/2611.13498) · [Pruthi 代码](https://github.com/KDL-umass/compositional-generalization-transformers) · [Composition Zoo](https://arxiv.org/html/2602.07672#S3.SS2)
+
+## 不可逆程序与等推理预算阶段
+
+- Sesodia 等的 NeurIPS 2026 论文比较循环模型的有效深度与监督，并用不同置换的捐赠样本做激活交换。该条件成功的运行很少，是当前连续反馈跨末算子实验的直接反证近邻。 [Inside the Loop §5](https://arxiv.org/html/2610.24135#S5)
+- Fan 等的 LOTUS 用真实 CoT token 监督循环 Transformer 的潜变量，支持连续状态达到显式推理准确率。当前项目关心匹配所有低阶数据频数后，反馈如何改变对三阶训练支持的依赖。 [LOTUS §3.3](https://arxiv.org/html/2606.31779#S3.SS3)
+- Zhou 等用同后续动作比较原始隐藏状态跨前缀接续，也观察到训练完的向量在新设置下并不总能直接用。SCIT 比较隐向量与注意力缓存，指出有些任务的状态分散于多个位置。状态交换因此需要指定交换的载荷和接收过程。 [Zhou 等 §4–5](https://arxiv.org/html/2610.19768#S4) · [SCIT §5.1](https://arxiv.org/html/2608.27265#S5.SS1)
+- Hidden APIs 通过事后选择操作检验可组成的内部接口。Jin 等区分了自然准确率与反事实响应性。这里要求同一自生成载荷支持接收者的多种不同末算子，并通过配对数据支持与训练监督研究其条件。 [Hidden APIs §3](https://arxiv.org/html/2607.27617#S3) · [Jin 等](https://arxiv.org/html/2607.06648#S3)
+- 输入对齐的网格状态重入已有非常相近的在审结果。该方向对离散接口的独特作用已有先例。本项目实验在等预算下观察到连续与离散接口都有效，主张应聚焦可复用状态与高阶支持的交互。 [Input-Aligned Grid-State Handoffs，在审](https://openreview.net/forum?id=ckZROrrI4T)

@@ -1,8 +1,8 @@
 # 项目状态
 
-更新于 2026-11-28。用户已指定深挖方向一。研究主线为**高阶训练覆盖如何与可读回的中间状态共同影响组合泛化**。
+更新于 2026-11-28。主线为**训练覆盖、真实过程监督与可复用的中间状态如何共同影响组合泛化**。
 
-- 本轮完成 [匹配监督、符号恢复、状态读回和稀疏预算验证](research/COMPOSITION_RESULTS.md)。计算和标签数匹配时，支持差在随机双射和可逆仿射中复现。并行中间标签扩大覆盖差，状态读回在随机双射中消除覆盖差。
-- 简单符号恢复能力与局部转移最大覆盖这两类预测未通过神经实验。负结果、理论范围和复现配置均记录于 [设计](research/COMPOSITION_DESIGN.md) 和 [结果](research/COMPOSITION_RESULTS.md)。
-- 下一轮优先级是不可逆的 typed DSL 与推理预算对照。确认领域外迁移后再训练开放权重语言模型。
-- 历史材料为 [选题依据](research/CANDIDATES.md)、[资源审计](research/RESOURCE_AUDIT.md)、[初轮先导](research/EXPERIMENTS.md) 和 [文献记录](research/LITERATURE.md)。
+- [不可逆程序与推理预算](research/IRREVERSIBLE_RESULTS.md)。匹配全部两两频数和正确局部转移频数后，固定槽位的覆盖差为 25.26 pp。相同三次主干调用下，连续和离散读回都将未见准确率提高到约 100%。只监督末态或使用等量初态辅助标签时，连续反馈的表现低得多。
+- [上一轮组合实验](research/COMPOSITION_RESULTS.md)。可逆任务中，平行中间监督扩大覆盖差，离散读回缩小覆盖差。简单的符号成功率和稀疏过程样本的贪心覆盖均未预测神经模型表现。
+- 下一验证目标是公开可执行的非位向量操作和小型开源语言模型。保留低阶频数匹配和等预算监督，对齐实际生成与推理调用。重点考察过程信息与状态复用，而不是预设离散接口优越。
+- [本轮设计](research/IRREVERSIBLE_DESIGN.md) · [文献](research/LITERATURE.md) · [科研日志](research/2026-11-28_LOG.md) · [历史选题依据](research/CANDIDATES.md)
