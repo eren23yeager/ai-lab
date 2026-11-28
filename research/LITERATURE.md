@@ -1,0 +1,53 @@
+# 文献记录
+
+检索截止于 2026-11-28。当日通过 web search 查找相关工作，再回查 arXiv 原文、OpenReview 和 PMLR。服务器直接查询 arXiv Atom，核对 28 项题名、作者和首次发布日期。另扫描 arXiv `cs.LG`、`cs.CL` 和 `stat.ML` 的 11 月最新条目，接口此次返回的最新提交日为 11 月 25 日。对最接近的工作检查方法假设、实证设置和程序可行性。覆盖是一轮开放式、新颖性导向的搜索，正式立项还需要针对最终命题追踪前引和后引。
+
+主要检索表达包含 `"pairwise marginals" "compositional generalization"`、`"orthogonal arrays" transformer "compositional generalization"`、`"higher-order interactions" "compositional generalization" train test distribution`、`"hypergraph" "compositional generalization" training data coverage`、`outcome dependent delay risk monitoring changing delay distribution audit sequential`、`prediction powered risk monitoring delayed labels change detection`、`"slate" "partial identification" off policy evaluation`、`adaptive logging design combinatorial intervention exposure marginals`。最新性搜索限定 2026 年 11 月并优先原论文。会议信息以正式 proceedings 或已公开决定为准，其余注明预印本。
+
+## 训练数据组合结构
+
+| 原始工作 | 对选题的约束 |
+|---|---|
+| Huang 等，2026-11-14，Understanding the Role of Reasoning Data in Pretraining | 给出原子数据与多步轨迹配比的实验和理论，§3.1 从可用原子关系均匀抽链。当前切口固定原子和轨迹预算，干预高阶共现。 [原文](https://arxiv.org/html/2611.19042) |
+| Pruthi 等，2026-11-10，Evaluating Compositional Generalization in Transformers | 检查等价组合导致的泛化高估，附录 A.10 干预单位置或相邻对分布。当前两臂匹配所有三对的精确联合频数，并共用测试集。 [原文](https://arxiv.org/html/2611.13498) |
+| Wang 等，2026-07 首发、2026-10 修订，Diagnosing Compositional Generalization in Sequential Robot Tasks | 用正交阵列控制机器人三步顺序任务的两两覆盖，同预算比较，亦讨论高阶依赖。匹配 pairwise coverage 的思想已有直接先例。 [原文](https://arxiv.org/html/2607.29687) |
+| Irreducible Supervision Enables Compositional Generalization in Post-Training，NeurIPS 2026 | 用结构或观测不可约性改写 DSL 监督，跨 Qwen 和 Llama 检查新组合。排除了将「监督结构影响泛化」本身视作贡献。 [OpenReview](https://openreview.net/forum?id=oQZ7gy7rrG) |
+| Redhardt 等，NeurIPS 2025，Scaling can lead to compositional generalization | 直接改变 hyperteacher 的训练支持，分析覆盖连通性和模型规模，§4 与附录 A.1 说明支持结构研究已有成熟先例。当前两臂均满足其连通条件，精确固定两两频数，任务是可执行顺序组合。 [论文](https://proceedings.neurips.cc/paper_files/paper/2025/hash/5047b64366bc0dbf5047de85f1e0c7be-Abstract-Conference.html) |
+| Lippl 与 Stachenfeld，ICLR 2025，When does compositional structure yield compositional generalization? | 固定组合表示的 kernel 理论已提出数据结构导致的 shortcut bias 和 memorization leak。为当前高阶分布效应的强机制比较。 [论文](https://proceedings.iclr.cc/paper_files/paper/2025/hash/572a6f16ec44f794fb3e0f8a310acbc6-Abstract-Conference.html) |
+| Keysers 等，ICLR 2020，Measuring Compositional Generalization | 保持 atom divergence 低并提高 compound divergence。组合分割和原子覆盖均有成熟先例。 [原文](https://arxiv.org/abs/1912.09713) |
+| Ramesh 等，ICML 2024，Compositional Capabilities of Autoregressive Transformers | 用随机可逆映射和直接、逐步预测的受控世界。为同任务直接复现和架构变化的主要基线。 [PMLR](https://proceedings.mlr.press/v235/ramesh24a.html) |
+| Chang 等，Characterizing Pattern Matching and Its Limits on Compositional Task Structures，2026-03 修订 | 功能等价、路径歧义、样本复杂度和逐步监督是重要机制基线。 [原文](https://arxiv.org/html/2505.20278) |
+| Kong 等，2026-06，From Reasoning Traces to Reusable Modules | 原子覆盖和新组合冲击已进入 SFT、RL 研究。后续语言验证应比较这类配方。 [原文](https://arxiv.org/abs/2606.18089) |
+
+## 风险辨识与标签到达
+
+| 原始工作 | 对选题的约束 |
+|---|---|
+| Prati 与 Faria，2026-11-16，A Temporal Algebraic Framework for Data Stream Evaluation Under Delayed Labels and Distribution Shifts | §4 与 §6.4 用预测概率处理在途标签，讨论类依赖延迟的代理与选择偏差。本文候选的目标是风险漂移与反馈时钟漂移的可区分性。 [原文](https://arxiv.org/html/2611.21914v1) |
+| Wang 与 Simeone，2026-11-12，Capacity-Constrained Delayed Feedback for Online Conformal Risk Control | 有界或随机延迟下，从有限追踪中建立长期风险控制。目标是风险控制与追踪容量。 [原文](https://arxiv.org/html/2611.17059) |
+| Gaikwad，2026-10-13，Delay Complexity Dimension | 将标签依赖等待及删失视作信息并研究主动加速请求。首创权不能落在读延迟或向待返队列请求标签。 [原文](https://arxiv.org/html/2610.18935v1) |
+| Zhang 等，ICML 2026，Prediction-Powered Risk Monitoring | 用模型代理与少量真标签构造时序有效的风险下界。审核与无标签信息的强比较。 [PMLR](https://proceedings.mlr.press/v306/zhang26g.html) |
+| Drift-to-Action Controllers，2026-03-09 | 已用固定窗口的分配和置信序列做主动风险判断，附录也讨论不放回和反馈等待。当前窗口内随机审核应视作相关基线。 [原文](https://arxiv.org/html/2603.08578) |
+| El Halabi 与 Brandt，2026-09，Adaptive Conformal Inference Under Delayed Feedback | 固定时间延迟下的覆盖分析及 delay-to-memory 诊断。 [原文](https://arxiv.org/abs/2609.07251) |
+| Chen 等，2026，AI-Generated Measurements for Identification and Inference with Missing Data | 静态 MNAR 和弱影子变量的锐利界及敏感性分析，限制部分辨识的创新主张。 [原文](https://arxiv.org/abs/2602.16061) |
+| Tejera Vicente 等，2026-11-23，MTL-MHOL | 延迟和稀疏转化预测的近期工业对标。 [原文](https://arxiv.org/abs/2611.30648) |
+
+## 局部联合曝光与列表 OPE
+
+| 原始工作 | 对选题的约束 |
+|---|---|
+| Douglas 等，2026，Logging Policy Design for Off-Policy Evaluation | 已讨论按目标策略调采样分布来兼顾奖励与覆盖。需限定于局部换位与逐槽曝光约束下的策略差。 [原文](https://arxiv.org/abs/2605.15108) |
+| Loomba 与 Eckles，2026-09，Off-policy causal estimation in networks | 有干扰条件下的频谱截断和尖锐遗漏偏差界。不可把低阶近似与残差界作为泛化首创。 [原文](https://arxiv.org/abs/2609.02756) |
+| Iguchi 与 Kishimoto，2026-08，Adaptive Doubly Robust Off-Policy Evaluation for Ranking Policies | 利用浏览行为结构和 DR 调节偏差方差。 [原文](https://arxiv.org/abs/2608.29600) |
+| Tanaka 等，ICLR 2026，Off-Policy Evaluation for Ranking Policies under Deterministic Logging Policies | 利用点击结构处理排序日志缺乏探索的问题。 [原文](https://arxiv.org/abs/2603.21485) |
+| Kiyohara 等，WWW 2024，Off-Policy Evaluation of Slate Bandit Policies via Optimizing Abstraction | 用抽象控制列表 OPE 的偏差方差。 [原文](https://arxiv.org/abs/2402.02171) |
+| Khan 等，ICML 2024，Off-policy Evaluation Beyond Overlap | 利用平滑假设给出缺乏重叠时的锐利部分辨识。 [PMLR](https://proceedings.mlr.press/v235/khan24b.html) |
+| Swaminathan 等，NeurIPS 2017，Off-policy Evaluation for Slate Recommendation | 伪逆估计器和可加型反事实奖励结构。 [论文](https://proceedings.neurips.cc/paper/2017/hash/5352696a9ca3397beb79f116f3a33991-Abstract.html) |
+
+## 其余扫描及降级理由
+
+- 等价改写与推理时投票。Tahmasebi 和 Weber §5 已做群变换、逆映射和不变错误放大。Althoubi 已研究错误答案碰撞和加权投票。仅重复做 prompt 多样性或相同错误率统计容易撞题。 [Test-Time Symmetrization，2026-11-18](https://arxiv.org/html/2611.24032) · [Reasoning Concentrates Errors，2026-09](https://arxiv.org/abs/2609.32035)
+- 时序基础模型。Bai 对干预与关联做等价 SCM 和真实随机执行器测试，Pan 等已提出协变量新颖性评估。剩余预算内主动干预值得单独检验，但本轮没有专门先导。 [Bai，2026-10](https://arxiv.org/abs/2610.31869) · [CovNovBench，2026-11-25](https://arxiv.org/abs/2611.33732)
+- 表格基础模型。CALD 覆盖有害漂移预警，WeightedPFN 覆盖协变量权重，Weckstein 等已研究用 PFN 作为因果 nuisance。在没有新的可作用机制或可估计的反事实下不优先。 [CALD，2026-11-25](https://arxiv.org/abs/2611.34767) · [WeightedPFN，2026-11-22](https://arxiv.org/abs/2611.29789) · [Weckstein 等，2026-11](https://arxiv.org/abs/2611.11381)
+- 推理效率与评测。early exit 的部署流量异质性和 token fidelity 局限已有实证，推理配置变化下 conformal 分数分布失配已有研究。尚无超出近邻且双卡可快速验证的机制假设。 [Inference Depth，2026-09](https://arxiv.org/abs/2609.14144) · [Inference-Time Model Shift，2026-10](https://arxiv.org/abs/2610.28937) · [Routeability，2026-11-25](https://arxiv.org/abs/2611.34825)
+- 生成与训练效率。SubFlow 已将单步生成模式缺失定位到子模式平均，并做干预。Latent Feedback 近期比较了循环与开放语言模型的样本和计算效率。两条可做模型机制研究，但此次未找到比前三项更有区分力的干预。 [SubFlow，2026-04](https://arxiv.org/abs/2604.12273) · [Latent Feedback，2026-11-16](https://arxiv.org/abs/2611.20404)
