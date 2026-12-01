@@ -44,4 +44,4 @@
 
 ICML 2027 主会使用双盲评审。正文最多八页，参考文献、影响声明、AI 使用披露和附录随同一 PDF 提交，附录没有单独晚到的截止时间。摘要的正式题目、作者名单和摘要文本在注册时提交，之后不能增删作者。正式摘要期限为 **2027-01-15 19:59**，全文期限为 **2027-01-23 19:59**（北京时间，均由官网 AOE 换算）。会议建议尽早完成 OpenReview 注册。所有作者均未达到互惠审稿资格时，官网允许在该类配额下投一篇。 [主会征稿](https://icml.cc/Conferences/2027/CallForPapers) · [互惠审稿和配额](https://icml.cc/Conferences/2027/ReciprocalReviewingAndSubmissionQuotas)
 
-作者披露从现在起记录研究构思、实验设计、代码生成、数据分析、文献核对和实质写作中实际使用的工具及作者核查。匿名附件需要清理身份标记，同时保留跨运行可核对的稳定匿名标识、配置、数据指纹和结果。原始本机记录与匿名稿分开存放。 [官方 AI 使用政策入口](https://icml.cc/Conferences/2027/CallForPapers#submission-instructions)
+作者披露从现在起记录研究构思、实验设计、代码生成、数据分析、文献核对和实质写作中实际使用的工具及作者核查。AI Disclosure Statement 位于稿件末尾、参考文献前或后，不计入正文页数。匿名附件需要清理身份标记，同时保留跨运行可核对的稳定匿名标识、配置、数据指纹和结果。原始本机记录与匿名稿分开存放。 [作者使用生成式 AI 的官方政策](https://icml.cc/Conferences/2027/UseOfGenerativeAIByAuthors)
