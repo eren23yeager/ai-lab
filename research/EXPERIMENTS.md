@@ -96,3 +96,121 @@ for i in 0000 0001; do
 done
 /home/zihan/projects/Quant/.venv/bin/python -B experiments/1_4_criteo_delay_replay.py
 ```
+
+## 5. 固定保留集下的输入覆盖与过程监督
+
+同一测试题、同一训练组合与单步样本、等样本曝光和等更新数。两个数据划分在 Gemma 上交叉测试两种复合输入覆盖与两种监督，再用一轮及四轮的纯末答案对照检验训练预算。Qwen 在宽覆盖下复核一轮的三种监督。全部 20 个完整训练配置进入汇总，包含逐程序配对、训练与测试预算核对、单步重叠审计及状态干预。输出为 `runs/coupled/5_2_coupled_summary.json`。 [设计](COUPLED_INPUT_DESIGN.md) · [结果和复现命令](COUPLED_INPUT_RESULTS.md)
+
+## 6. DeepCoder 输入覆盖和逐步修正
+
+Qwen 在两个列表数据划分中交叉训练两种输入覆盖和两种监督。保留一轮和四轮检查点，四个过程模型在所有双重未见题上执行四种状态修正对照。另新增两个 Qwen 字符串过程窄覆盖配置，复用先前的宽覆盖配对。汇总重建数据，验证预算和逐程序效应，输出 `runs/list_domain/6_2_list_domain_summary.json`。 [设计](LIST_DOMAIN_DESIGN.md) · [结果和复现命令](LIST_DOMAIN_RESULTS.md)
+
+## 7. 等标注量的步骤分配
+
+开发种子 601、602 的第一轮窄覆盖过程结果用于冻结规则。新划分 714、719 各比较按诊断分配、固定第一步、固定第二步和打乱诊断配额。每个复合题共享末答案标签并读取一个中间状态标签。各组同题、同序、同预算，四轮 2,160 次更新、787,968 个监督 token。末答案查询在训练与评估均从原题独立预测。分别报告第 1 和第 4 轮的新程序新输入完全匹配率，第 4 轮为主终点。 [预定设计](PILOT_DESIGNS.md#7-逐步修正能否指导等预算标注) · [结果和双卡复现命令](STEP_LABEL_RESULTS.md)
+
+两张 RTX 5090 均完成四个配置，八份正式结果合计 1,640.529 秒。四轮的固定第二步相对固定第一步为 +2.40、+0.24 pp，诊断相对同配额随机为 −1.46、+3.57 pp。714 一轮时固定步骤的排序反转。四轮已见题拟合为 95.06%–97.45%。逐题结果、执行日志、冻结策略和输入指纹在 `runs/step_labels/`。汇总器重建数据和标签分配，验证等预算，输出 `runs/step_labels/7_2_summary.json`。首次两份写出失败日志和部分产物也保存在该目录。
+
+## 8. 覆盖复现与种子敏感性
+
+对 601、602 的复核使用两个模型都自然答对第一步的公共题，再限制为精确第二步转移从未出现在两组训练集的题。602 在此子集的覆盖差由 9.21 缩到 2.18 pp，601 由 0.79 缩到 0.48 pp。新程序支持与新输入的 825、848 配对用两个 RTX 5090 各跑完一对，四个配置共 1,211.571 秒。四轮自由生成覆盖差为 +2.43 和 +7.20 pp，给对第二步让同预填条件下的覆盖差缩小 0.82 和 1.63 pp。保留 825 一轮的 −3.46 pp 自由生成覆盖收益。训练预算和程序签名核验见 `runs/coverage_recheck/8_1_new_coverage.json`。 [设计](PILOT_DESIGNS.md#8-覆盖与中间状态的复现及标注种子敏感性) · [结果与复现](COVERAGE_RECHECK_RESULTS.md)
+
+等标注量的诊断和随机在 714、719 各增加四个四轮配置，八个有效运行合计 1,639.173 秒。两步标签量和基线一致。719 固定分配只换两组共享的训练顺序时，诊断相对随机由 +3.57 pp 变为 −2.64 pp。714 在新训练序下仅换随机分配也翻转相对排序。逐题测量、种子、原始和失败产物保存在 `runs/step_labels/repeats/`，其中一次退出段错误产物因一份辅助测试集指纹不符而用同卡补跑替代。 [种子比较与复现](STEP_LABEL_RESULTS.md#种子敏感性复现)
+
+## 9. 末步残差与状态替换
+
+CPU 审计通过第 8 节清单 9 项输入文件 SHA256 校验。按历史题序复算出第 8 节整份逐划分摘要，核对数据元信息、训练和测试行指纹、配对预算。首次比较将 JSON 读回的列表直接与 Python 元组比较，在结果写出前退出。修正为按同一 JSON 结构比较后通过。历史逐题结果、旧日志和标注失败产物均已保留。848 末步精确转移双边未见子集为 3,389 题，差距 +9.38 pp，对全体贡献 +4.85 pp。602 相应为 2,940 题、+3.20 pp、+1.48 pp。 [分层结果](TERMINAL_MECHANISM_RESULTS.md) · [预定设计](PILOT_DESIGNS.md#9-正确状态给定后的末步执行)
+
+```sh
+trial_python=/home/zihan/projects/gl_research/arxiv_innovation/.venv/bin/python
+CUDA_VISIBLE_DEVICES='' "$trial_python" -B experiments/9_1_audit_terminal_transitions.py
+"$trial_python" -B experiments/9_4_plot_coverage_repairs.py
+CUDA_VISIBLE_DEVICES='' HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false \
+  "$trial_python" -B experiments/9_5_preflight_string_splits.py
+```
+
+主图以历史摘要为源，183 × 95 mm，导出可编辑的 PDF、SVG、600 dpi PNG 及精确数值 CSV，文件名前缀 `runs/terminal_mechanism/9_4_figure_1`。版本为 NumPy 2.4.6、Matplotlib 3.10.9、PyTorch 2.12.0+cu130、Transformers 5.10.2。独立字符串划分和预算的 CPU 预审位于 `runs/terminal_mechanism/9_5_string_preflight.json` 与同名前缀日志，含候选 1011 的排除记录。
+
+### 列表作业接续
+
+2026-11-29 10:52（UTC+8）启动，使用独立 `tmux` socket `ai_lab_terminal` 的 `terminal-mechanism` 会话 `$0`、窗格 `%0`，server PID `60293`。实际启动命令如下，从项目根目录运行。清单 `runs/terminal_mechanism/9_2_inputs.sha256` 固定了训练代码、模型、分词器、DeepCoder 源与历史结果，控制器开始和末尾各核验一遍。
+
+```sh
+tmux -L ai_lab_terminal new-session -d -s terminal-mechanism \
+  'sh experiments/9_2_run_terminal_mechanism.sh > runs/terminal_mechanism/9_2_controller.log 2>&1; trial_status=$?; printf "%s\n" "$trial_status" > runs/terminal_mechanism/9_2_controller.exit; exit "$trial_status"'
+```
+
+GPU 0 `GPU-11e3e573-d028-41f7-5f02-5d655db5971a` 跑 602，GPU 1 `GPU-ed99edec-59db-f094-1d4e-cb4f654f0880` 跑 848。每张卡先窄后宽。每配置路径基名为 `runs/terminal_mechanism/qwen_process_{6,12}_{602,848}`，各自产生 `.json`、`.log`、`.exit`。列表干预的配对计划分别为 892、894 对，对应 4,460、4,470 次末答续写/臂。
+
+11:03 完成。四个训练退出码及 `9_2_controller.exit` 均为 0，累计 1,222.133 秒。四份 JSON 通过训练与评估预算、行序与题对指纹、检查点和日志核验。第一、第四轮所有历史自由生成与前缀预填末答正确性标记逐题相同。汇总 `runs/terminal_mechanism/9_3_terminal_intervention.json` 包含各条件逐程序和末算子跟随率、固定前缀换上下文的配对变化、描述区间和反例。 [结果](TERMINAL_MECHANISM_RESULTS.md#状态替换和原始输入对照)
+
+### 字符串独立验证作业接续
+
+2026-11-29 11:04（UTC+8）启动。列表汇总和 [冻结预测](PILOT_DESIGNS.md#字符串独立验证的冻结预测) 已写入启动指纹清单。控制器启动与结束均核验 `runs/string_validation/9_6_inputs.sha256`，预测快照为 `runs/string_validation/9_6_locked_design.md`。实际启动命令如下，从项目根目录运行。
+
+```sh
+tmux -L ai_lab_terminal new-session -d -s string-validation \
+  'sh experiments/9_6_run_string_validation.sh > runs/string_validation/9_6_controller.log 2>&1; trial_status=$?; printf "%s\n" "$trial_status" > runs/string_validation/9_6_controller.exit; exit "$trial_status"'
+```
+
+`ai_lab_terminal` 的 `string-validation` 会话 `$0`、窗格 `%0`、server PID `61670`、窗格 PID `61672`。server 已独立挂在 PID 1 下，无附着客户端。GPU 0 `GPU-11e3e573-d028-41f7-5f02-5d655db5971a` 跑 1008 的顺序种子 44608、54608，GPU 1 `GPU-ed99edec-59db-f094-1d4e-cb4f654f0880` 跑 1017 的 44617、54617。每个训练顺序按窄、宽串行。截至 11:06，`1008/44608/6` 和 `1017/44617/6` 均已写出第 1 轮日志且继续训练，已完成配置 0/8。其余六个配置由会话队列接续。各臂文件以 `runs/string_validation/qwen_process_<width>_<split>_<order_seed>` 为基名，写 `.json`、`.log`、`.exit`。保留判定前预测原文和全部作业产物。
+
+预定完成需要八个配置、八份完成日志与八个零退出码，固定指纹和匹配训练与评估预算通过，并由 `experiments/9_6_summarize_string_validation.py` 生成 `runs/string_validation/9_6_string_validation.json`。逐划分和逐训练顺序对照冻结阈值，再写英文稿。若有失败，保留失败日志，核对同划分其余结果，按原参数补跑缺失配置。
+
+原作业在 11:16 以 139 退出。1017 的 `44617/12` 于 11:07 启动即段错误，未写出 JSON，原始 `.log` 和 `.exit` 保存于 `runs/string_validation/9_6_initial_failure/`。1008 四份原配置结果已通过冻结的计算与数据审计。1017 的 `44617/6` 正常退出并保留完整产物。1008 仅换第二步的两个配对差为 0.00、+1.97 pp，均值 +0.98 pp，未达到冻结的 +2.00 pp 划分均值阈值。两个固定状态换输入对照中，各臂跟随率净变化绝对值均小于 0.5 pp。两配对的分层产物为 `runs/string_validation/9_6_partial_audit_1008.json`。
+
+13:54 在原 GPU 1 依次补跑 `1017/44617/12`、`1017/54617/6`、`1017/54617/12`。训练与评估保持冻结配置，增设 `PYTHONFAULTHANDLER=1` 以记录再次启动失败的 Python 堆栈。恢复脚本为 `runs/string_validation/9_6_resume_1017.sh`，正常结束后自动核验并汇总八份产物。`string-validation-retry` 会话 ID `$0`，窗格 `%0`，server PID `68577`，父进程 PID 1。启动命令如下。
+
+```sh
+tmux -L ai_lab_terminal new-session -d -s string-validation-retry \
+  'sh runs/string_validation/9_6_resume_1017.sh > runs/string_validation/9_6_resume_1017.log 2>&1; trial_status=$?; printf "%s\n" "$trial_status" > runs/string_validation/9_6_resume_1017.exit; exit "$trial_status"'
+```
+
+14:04 完成。恢复控制器和八个有效配置的退出码均为 0。固定输入指纹复核通过，全部配置重新核验 1,836 次更新、每轮 14,688 次曝光和 243,648 个监督 token、训练与各评估集有序指纹、逐题干预计划和五条件评估预算。八个有效配置总训练与原评估计时合计 1,458.650 秒。`runs/string_validation/9_6_string_validation.json` 已生成。末步优势主预测因 1008 的划分均值未达阈值而落空，上下文预测四对均通过。保留首次段错误和补跑日志。 [逐划分、逐训练顺序结果](TERMINAL_MECHANISM_RESULTS.md#公开字符串域的独立验证)
+
+## 10. 1017 延长训练
+
+历史逐题审计显示，1017 / 54617 在仅换第二步条件下净胜 98 题，其中 89 题来自两个追加后缀算子。窄组在这 89 题里有 86 道直接返回供给状态。另一原顺序 44617 的两臂均答对同算子的 202 题。延长对照的 [冻结设计](PILOT_DESIGNS.md#10-1017-的等预算延长训练对照) 及其快照 `runs/string_extension/10_1_locked_design.md` 在训练前写入。延长训练调用既有训练入口，新增中间检查点参数。原四轮训练脚本完整保存在 `runs/string_extension/10_1_prior_trainer.py`，以原 `9_6_inputs.sha256` 的哈希核验。原 JSON 和日志留在 `runs/string_validation/`。新清单 `runs/string_extension/10_1_inputs.sha256` 覆盖旧脚本快照、新入口、模型、种子配置和两份四轮基准结果。
+
+2026-11-29 14:56（UTC+8）启动。独立 socket `ai_lab_terminal` 的 `string-extension` 会话 `$0`、窗格 `%0`，server PID `70474`，窗格 PID `70475`。server 独立挂在 PID 1 下。GPU 1 `GPU-ed99edec-59db-f094-1d4e-cb4f654f0880` 先窄后宽顺序执行。各产物以 `runs/string_extension/qwen_process_{6,12}_1017_54617` 为基名，追加 `.json`、`.log`、`.exit`。窄组已经写出第 1 轮日志，两组尚未结项。启动命令从项目根目录运行。
+
+```sh
+tmux -L ai_lab_terminal new-session -d -s string-extension \
+  'sh experiments/10_1_run_string_extension.sh > runs/string_extension/10_1_controller.log 2>&1; trial_status=$?; printf "%s\n" "$trial_status" > runs/string_extension/10_1_controller.exit; exit "$trial_status"'
+```
+
+先查 `tmux -L ai_lab_terminal list-sessions`、`runs/string_extension/10_1_controller.log` 和退出码。训练完成后启动清单再次检查，汇总器核验两臂每轮 459 次更新及 14,688 次行曝光、三个干预检查点的有序数据和题对、每臂每点 1,940 次续写。需两臂 8 轮、预期产物及预算与指纹审计齐全，由 `experiments/10_2_summarize_string_extension.py` 写出 `runs/string_extension/10_2_string_extension.json`，再按冻结预测解释是否达到拟合与剩余差距阈值。
+
+15:02 窄组退出，宽组在同卡启动。15:09 两臂和控制器均以 0 退出，训练与中间评估合计 736.539 秒。两臂各完成 3,672 次更新，四个标准评估检查点和三个干预检查点的逐题产物、训练和评估预算及指纹通过审计。两臂第四轮末答正确性和五条件输出均逐题复现。第八轮两臂已见题均达 100%，窄组精确漏后缀从 86 道降到 0。状态替换跟随率差从 +25.26 pp 降到 −1.03 pp，达到冻结的差距缩小条件。剩余差距触发条件不成立。全量自洽前缀的额外描述性分层保存在同一 `10_2_string_extension.json`，汇总器和摘要指纹位于 `runs/string_extension/10_2_analysis.sha256`。 [逐检查点结果](TERMINAL_MECHANISM_RESULTS.md#等预算延长训练)
+
+## 11. 投稿材料与训练顺序复核
+
+2026-12-01，用 `experiments/11_2_pack_reproduction.py` 打包现有论文证据和重建脚本。压缩包在 `runs/submission/coverage_reproduction.tar.gz`。使用 Linux x86-64、Python 3.12.3 的全新虚拟环境和 PyTorch 2.12.0 的 CPU 版安装冻结依赖，在临时目录解包。重建策略、数表、曝光审计、状态替换和主图。13 个数值 JSON 或 CSV 与原始结果逐字节匹配，标注策略文件另通过 `cmp`。CUDA 模型再训练使用固定公共模型修订和独立命令。 [复现说明](REPRODUCIBILITY.md) · [投稿前审读](SUBMISSION_REVIEW.md)
+
+列表新增顺序遵循 [冻结设计](PILOT_DESIGNS.md#11-列表第二步修正的训练顺序复核)。输入清单为 `runs/coverage_orders/11_3_inputs.sha256`，预注册快照为同目录 `11_3_locked_design.md`。CPU 验证先以历史输出构造临时测试样例，确认汇总器能重建 5.11 和 1.63 pp，实际新顺序结果由训练作业另行产生。
+
+18:13（UTC+8）后台启动 `coverage-orders` 会话。socket `ai_lab_terminal`，会话 ID `$0`，窗格 `%0`，server PID `184810`，窗格 PID `184811`。GPU 0 `GPU-11e3e573-d028-41f7-5f02-5d655db5971a` 顺跑 602 的顺序 54202、64202。GPU 1 `GPU-ed99edec-59db-f094-1d4e-cb4f654f0880` 顺跑 848 的 54448、64448。每顺序先窄后宽。各配置的基名为 `runs/coverage_orders/<order>/qwen_process_<width>_<split>`，写入 `.log`、`.json`、`.exit`。若首试以 139 退出且无 JSON，保留原日志和退出码并同参重试一次。启动命令从项目根目录运行。
+
+```sh
+tmux -L ai_lab_terminal new-session -d -s coverage-orders \
+  'sh experiments/11_3_run_coverage_orders.sh /home/zihan/projects/gl_research/arxiv_innovation/.venv/bin/python > runs/coverage_orders/11_3_controller.log 2>&1; trial_status=$?; printf "%s\n" "$trial_status" > runs/coverage_orders/11_3_controller.exit; exit "$trial_status"'
+```
+
+接续先核对 `tmux -L ai_lab_terminal list-sessions`、控制日志、各配置日志和退出码。八个训练必须完结，预算、行指纹、原测试题和干预题对通过核验。控制器随后执行 `11_4_summarize_coverage_orders.py`，生成 `runs/coverage_orders/11_4_coverage_orders.json`。新结果按原判读规则加入英文稿，并更新复现包。若某一配置需要恢复，沿用该配置原 GPU 和训练顺序，放好失败日志后只补缺失配置。
+
+截至 18:16，602 / 54202 和 848 / 54448 的两个窄组均写出第一轮日志并继续训练，已完成 0/8；其余六个配置由会话接续。server 的父进程为 PID 1，无附着客户端。最终稿与现有结果压缩包重新解包验证通过，主图 PNG 与原图像素一致。压缩包哈希和 CPU 复核日志位于 `runs/submission/coverage_reproduction.sha256` 和 `runs/submission/clean_cpu_rebuild.log`。
+
+截至 18:20，两个窄组已正常退出并单独通过 2,160 次更新、训练与测试行、以及 892 和 894 个干预题对的核验。两个对应宽组在原卡继续训练，第二个顺序的四个配置排队。完成 2/8，尚无完整的新宽窄配对。
+
+18:26 主机重启，原会话消失，没有控制器退出文件。两个窄组的结果仍通过所有审计。首个顺序的宽组虽记录 `done`，两个 JSON 和退出文件都是零字节。两次未完成的第二顺序窄组也无有效 JSON。原控制器日志保留。两份空 JSON、日志、退出文件和第二顺序留下的空日志归档于 `runs/coverage_orders/11_3_reboot_1826/`。已有稿件复现包和原始实验输入清单校验通过。
+
+18:30 在原来的两张卡上补跑六个缺失或无效配置。GPU 0 依次执行 `54202/12`、`64202/6`、`64202/12`，GPU 1 依次执行 `54448/12`、`64448/6`、`64448/12`。每一配置完成后同步日志、退出文件、JSON 及其目录到磁盘。训练参数、审计、两个已通过的窄组产物和冻结设计沿用原值。会话使用 `ai_lab_terminal` socket 的 `coverage-orders-recovery`，会话 `$0`，窗格 `%0`，server PID `7274`，窗格 PID `7275`。启动命令如下。
+
+```sh
+tmux -L ai_lab_terminal new-session -d -s coverage-orders-recovery \
+  'sh runs/coverage_orders/11_3_resume_after_reboot.sh /home/zihan/projects/gl_research/arxiv_innovation/.venv/bin/python > runs/coverage_orders/11_3_recovery.log 2>&1; trial_status=$?; printf "%s\n" "$trial_status" > runs/coverage_orders/11_3_recovery.exit; sync runs/coverage_orders/11_3_recovery.log runs/coverage_orders/11_3_recovery.exit runs/coverage_orders; exit "$trial_status"'
+```
+
+最终完成以 `11_3_recovery.exit`、八份有效产物及 `11_4_coverage_orders.json` 为准。
+
+18:46 完成。恢复控制器及全部八个有效配置退出为 0，冻结输入指纹复核通过。两轮评估、每臂 2,160 次训练更新和固定干预题对均通过核对。八个有效配置的训练和标准评估计时合计 2,452.471 秒。四个新增配对四轮的缩小量为 3.46、4.23、0.41、0.47 pp，预设方向性标准通过。第 848 划分的效应幅度随顺序减小，按顺序保留记录。更新稿件与复现包，CPU 重建列表增加 `runs/coverage_orders/11_4_coverage_orders.json`。 [逐顺序结果](COVERAGE_RECHECK_RESULTS.md#同划分换训练顺序)

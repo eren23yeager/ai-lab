@@ -72,3 +72,27 @@
 
 - Yuan 等在 ICLR 2026 用函数组合验证原子技能迁移，并比较 RFT 与 RL。其公共 Python 实现是本轮操作的来源。本项目用不同的语义去重切分和数据支持，在 SFT 中对齐序列与计算，并单独控制中间标签。 [论文](https://openreview.net/forum?id=jt7oCtYqHE) · [固定源代码](https://github.com/PRIME-RL/RL-Compositionality/blob/dd9cd6608fa7dd9bd7ad59b9c98f6b07e24cafbd/examples/data_preprocess/string_data.py)
 - Rahmani 在程序世界模型上使用同一字符串操作库。§3.2 报告字符串随复合深度的下降，§3.3 做等价程序分解，§3.4 检查分词不连续。当前字符精确匹配和固定字符 token 框架用来控制输出分词开销。 [Debugging Code World Models](https://arxiv.org/html/2602.07672#S3.SS2)
+
+## 固定测试集下的输入覆盖与训练预算
+
+- Zhou、Jiang 与 Bansal 已在 SCAN、COGS 等任务中将数据多样性和重复频率视为组合泛化的关键因素。Gupta 等也已经在程序覆盖和局部结构上给出样本效率证据。因此，用同预算的多样样本替换重复样本所产生的收益本身不构成新颖性。当前实验只改变原始字符串的多重集覆盖，固定训练和测试的组合，并直接测量未见入参上的中间状态生成。 [Zhou 等，EMNLP 2023](https://aclanthology.org/2023.emnlp-main.898/) · [Gupta 等，Findings of EMNLP 2022](https://aclanthology.org/2022.findings-emnlp.365/)
+- Ramesh 等 §4.3 已比较真实步骤与直接预测；附录 C.3.1 提供组合样本复杂度解释并讨论直接训练的优化障碍。Kong 等在附录 J 将覆盖效应延伸到更长的训练，但比较的是不同 RL 数据配方。当前固定预算下的 SFT 过程收益与两者接近。还需要跨算子域复现输入变化、真实状态生成和末步执行的差异。 [Ramesh 等 §4.3 与 C.3.1](https://arxiv.org/html/2311.12997#A3.SS3.SSS1) · [Kong 等，附录 J](https://arxiv.org/html/2606.18089#A10)
+- Detkov 与 Thomson 报告在 monoid world 中，用完整动作路径和最终状态进行训练，比以原始中间状态为条件的下一步预测更能外推出逆元与交换律约束。该比较改变了是否直接看到整条路径，评估的是由全局约束推得的未见单步转移。它给后续跨域验证提供了强反向假设。 [Detkov 与 Thomson，预印本 §2–3](https://arxiv.org/html/2609.34058#S2)
+
+## 整数列表上的逐步修正
+
+- Shi 等的 ExeDec 在 DeepCoder 和 RobustFill 中预测执行子目标，再据此合成子程序。其公开评测包含新操作组合和不同操作顺序。当前任务为给定程序预测执行结果，固定训练程序及测试题，单独干预输入覆盖，并在同一模型、同一题上逐步给出真状态。两类任务共享公开算子语义。 [ExeDec，ICLR 2024](https://proceedings.iclr.cc/paper_files/paper/2024/file/c43b2989b1ba055aa713a4abbe4a8b05-Paper-Conference.pdf) · [DeepCoder 固定实现](https://github.com/google-research/google-research/blob/215d34f3e54ac2151a866002fdbe6243a6a04631/latent_programmer/tasks/deepcoder/deepcoder_dsl.py)
+
+## 从推理干预到标注分配
+
+- Lanham 等通过插入错误或改写已生成的推理文本测量答案对公开轨迹的依赖。我们的修正诊断则给确定的真状态，并单独用等预算重新训练检验诊断指标的样本外决策价值。干预文本和测量后续输出已有先例。 [Lanham 等](https://arxiv.org/abs/2307.13702)
+- Lightman 等和 Duan 等已用主动学习选择过程奖励模型的标注数据，后者以不确定性筛选。Setlur 等以成功概率的变化构造逐步奖励。当前实验考察供执行模型 SFT 直接预测的真实状态标签，且在同一题内选择步骤。定位方法贡献时需要同时区分标注对象、训练目标和分配信号。 [Lightman 等，ICLR 2024](https://arxiv.org/abs/2305.20050) · [ActPRM](https://arxiv.org/abs/2504.10559) · [Rewarding Progress](https://arxiv.org/abs/2410.08146)
+
+## 2026-12-01 投稿前近邻核查
+
+本次为定向核查。检索组合泛化、输入多样性、中间状态和反事实干预，随后查看出版社或 arXiv 作者版。Hugging Face 的论文检索接口未返回工具，使用网页检索定位原始来源。针对 2026 年 11 月的窄检索未返回进一步结果，结论以以下已核实来源为限。
+
+- Zhou、Jiang 与 Bansal 已将数据多样性与降低重复频次作为两个解释。本文的新增证据是固定训练程序和共同测试集，在两个输入支持上直接比较供给真中间状态前后的覆盖差。 [正式论文](https://aclanthology.org/2023.emnlp-main.898/)
+- Pruthi 等系统地改变模块上下文覆盖，并显示端到端函数等价会抬高泛化估计。本文沿用了语义等价审计来控制划分，并在相同训练程序支持下只扩展原始输入支持。 [arXiv v2](https://arxiv.org/abs/2611.13498v2)
+- Shih 等用激活编辑检验后续算子是否读内部状态寄存器。本文的替换发生在外部可见的状态 token，结论针对模型在给定前缀下的行为。 [arXiv v2](https://arxiv.org/abs/2606.29522v2)
+- Kong 等比较 SFT 与 RL 的模块覆盖、发现和重用。本文的宽窄比较位于同一 SFT 接口，关注中间状态生成差异和给定状态后的剩余差异。 [ICML 2026 正式论文](https://proceedings.mlr.press/v306/kong26c.html)

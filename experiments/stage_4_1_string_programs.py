@@ -133,8 +133,12 @@ def source_inputs(seed, orbits):
 
 
 def make_data(seed, orbits=4):
-    domain, triples, supports, unseen, class_count = audit()
     source, test = source_inputs(seed, orbits)
+    return build_data(seed, source, test, orbits)
+
+
+def build_data(seed, source, test, orbits):
+    domain, triples, supports, unseen, class_count = audit()
     union = supports["block"] | supports["diffuse"]
     common = supports["block"] & supports["diffuse"]
     observed = {tuple(run(x, p)[-1] for x in source)
