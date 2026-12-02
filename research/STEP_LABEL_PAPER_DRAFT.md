@@ -1,5 +1,7 @@
 # Input Coverage and Intermediate State Errors in Compositional Execution
 
+The ICML 2027 submission draft is [Where Training Input Coverage Helps Compositional Execution](icml2027/main.tex). Its [replication results](icml2027/replication.tex) include the completed cross-checkpoint and held-out-input comparisons and the fit-based extension. The text below records the earlier Results draft.
+
 ## Abstract
 
 Models can learn a set of operations and still fail to execute new combinations on new inputs. We vary the number of distinct training inputs while holding exposure, training programs, and test examples fixed. In four list-execution splits, broader coverage improved final-answer accuracy after four epochs. Supplying the correct second state narrowed the coverage gap by 0.39 to 5.11 percentage points. In one split a 5.56-point gap remained with both intermediate states supplied. Examples whose exact terminal transition was absent from both fine-tuning sets accounted for 4.85 points of this residual. When we replaced the second state on eligible examples, the wide model executed the terminal operation on the replacement 10.63 points more often. In a held-out string validation, second-state repair again narrowed the coverage gap, while the replacement advantage varied across splits and fell short of our prespecified transfer criterion. Finally, the advantage of using state repair to allocate intermediate labels over a quota-matched random policy changed sign across training orders or label assignments.

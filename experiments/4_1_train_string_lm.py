@@ -62,10 +62,11 @@ def as_tensor(formatted, pad, width, device):
     for row, prompt in zip(inputs, prompts):
         row[-len(prompt):] = torch.tensor(prompt)
     return {
-        "inputs": inputs.to(device), "states": torch.tensor(states, device=device),
-        "auxiliary": torch.tensor(auxiliary, device=device),
-        "final_only": torch.tensor(final_only, device=device),
-        "valid": torch.tensor(valid, device=device),
+        "inputs": inputs.to(device),
+        "states": torch.from_numpy(np.asarray(states, dtype=np.int64)).to(device),
+        "auxiliary": torch.from_numpy(np.asarray(auxiliary, dtype=np.int64)).to(device),
+        "final_only": torch.from_numpy(np.asarray(final_only, dtype=np.int64)).to(device),
+        "valid": torch.from_numpy(np.asarray(valid, dtype=np.bool_)).to(device),
     }
 
 

@@ -96,3 +96,9 @@
 - Pruthi 等系统地改变模块上下文覆盖，并显示端到端函数等价会抬高泛化估计。本文沿用了语义等价审计来控制划分，并在相同训练程序支持下只扩展原始输入支持。 [arXiv v2](https://arxiv.org/abs/2611.13498v2)
 - Shih 等用激活编辑检验后续算子是否读内部状态寄存器。本文的替换发生在外部可见的状态 token，结论针对模型在给定前缀下的行为。 [arXiv v2](https://arxiv.org/abs/2606.29522v2)
 - Kong 等比较 SFT 与 RL 的模块覆盖、发现和重用。本文的宽窄比较位于同一 SFT 接口，关注中间状态生成差异和给定状态后的剩余差异。 [ICML 2026 正式论文](https://proceedings.mlr.press/v306/kong26c.html)
+
+### ICML 匿名稿的近邻核对
+
+- Dziri 等 §3.2.3 根据模型生成的计算图比较单步运算错误、传播错误和恢复错误。本文提供由参考算子确定的状态，再比较同一测试题在供给状态前后的宽窄差。 [NeurIPS 2023](https://proceedings.neurips.cc/paper_files/paper/2023/hash/deb3c28192f979302c157cb653c15e90-Abstract-Conference.html) · [计算图分析](https://arxiv.org/html/2305.18654#S3.SS2.SSS3)
+- Chang 等用在已见上下文中表现相同的输入片段定义函数等价证据，并分析由此可达的测试输入。本文的精确转移审计记录操作及其完整入参，相关片段和函数规律仍可能解释两组都未见的题。 [arXiv v3](https://arxiv.org/html/2505.20278v3#S3)
+- Ma 与 Anand 在给输入输出例子合成程序的任务中改变训练数据的不可约程度。本文给定程序，固定其训练集合，改变原始输入支持并核验每个状态和末答。 [arXiv](https://arxiv.org/abs/2611.38365)

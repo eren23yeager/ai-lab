@@ -1,0 +1,28 @@
+\paragraph{Prespecified replications.}
+Both replications met their directional criteria. Gemma's mean $R$ was 6.61 points on 602 and 4.81 on 848. On split 1143, the mean was 0.71 points for Qwen and 3.96 for Gemma. Across the eight four-epoch pairs, wider coverage improved natural second-state accuracy in all eight and natural-prefill final accuracy in six (Table~\ref{tab:replication}). Every pair had positive $R$, including two with negative natural gaps. In those two pairs, repair increased the narrow arm's lead. On the subsets with a shared correct first state and an unseen second transition, the second-state difference and $R$ were positive in all eight pairs. At epoch one, the Qwen pair on 1143 with order 54743 had $R=-2.63$ points (Table~\ref{tab:replication_diagnostic}).
+
+Only Gemma on 1143 with order 44743 met the fit-based extension criterion. Its four-epoch seen-check accuracies were 99.15\% for narrow coverage and 90.12\% for wide coverage. Both arms reproduced the four-epoch row-level results. At eight epochs, they reached 99.54\% and 99.31\%, respectively. The natural gap changed from $-2.05$ to $+4.89$ points. The gap with both states supplied changed from $-3.56$ to $+1.54$, and $R$ rose from 1.51 to 3.35 points. The four-epoch result remains part of the primary comparison.
+
+\begin{table*}[t]
+\centering
+\caption{Prespecified list replications at epoch four, with the selected epoch-eight pair shown separately. All differences are wide minus narrow, in percentage points. Second state is the accuracy of the generated second state. Natural, repair 2, and both use the same final decoding protocol. Intervals for $R$ resample test programs conditional on each fitted pair.}
+\label{tab:replication}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lllrrrrr}
+\toprule
+Split & Checkpoint & Order & Second state & Natural & Repair 2 & Both & $R$ (95\% interval)\\
+\midrule
+602 & Gemma & 44202 & 10.15 & 11.35 & 3.99 & 3.99 & 7.35 [5.57, 9.25]\\
+602 & Gemma & 54202 & 8.24 & 7.39 & 1.52 & 1.52 & 5.87 [4.21, 7.72]\\
+848 & Gemma & 44448 & 4.41 & $-1.94$ & $-4.99$ & $-5.01$ & 3.05 [1.79, 4.46]\\
+848 & Gemma & 54448 & 9.29 & 8.03 & 1.47 & 1.47 & 6.56 [4.37, 9.07]\\
+1143 & Qwen & 44743 & 1.10 & 3.17 & 2.46 & 2.46 & 0.71 [0.24, 1.32]\\
+1143 & Qwen & 54743 & 1.00 & 2.98 & 2.27 & 2.27 & 0.71 [0.15, 1.41]\\
+1143 & Gemma & 44743 & 1.69 & $-2.05$ & $-3.56$ & $-3.56$ & 1.51 [$-0.32$, 3.47]\\
+1143 & Gemma & 54743 & 7.96 & 8.50 & 2.08 & 2.08 & 6.42 [3.84, 9.28]\\
+\midrule
+1143 & Gemma (8 epochs) & 44743 & 4.81 & 4.89 & 1.54 & 1.54 & 3.35 [2.30, 4.52]\\
+\bottomrule
+\end{tabular}
+\end{table*}

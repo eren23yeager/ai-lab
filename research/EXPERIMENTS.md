@@ -215,6 +215,63 @@ tmux -L ai_lab_terminal new-session -d -s coverage-orders-recovery \
 
 18:46 完成。恢复控制器及全部八个有效配置退出为 0，冻结输入指纹复核通过。两轮评估、每臂 2,160 次训练更新和固定干预题对均通过核对。八个有效配置的训练和标准评估计时合计 2,452.471 秒。四个新增配对四轮的缩小量为 3.46、4.23、0.41、0.47 pp，预设方向性标准通过。第 848 划分的效应幅度随顺序减小，按顺序保留记录。更新稿件与复现包，CPU 重建列表增加 `runs/coverage_orders/11_4_coverage_orders.json`。 [逐顺序结果](COVERAGE_RECHECK_RESULTS.md#同划分换训练顺序)
 
-## 12. ICML 2027 复核预检
+## 12. ICML 2027 复核运行
 
-2026-12-01，CPU 重新加载只读 Gemma 分词器，核验 63 个不同单词元及历史权重、分词器 SHA-256。宽窄训练与保留题指纹在同模型内配对，三个列表划分的曝光和提示、监督词元预算见 [计划](ICML_2027_PLAN.md#审计判读和计算预算)。1143 的窄、宽有序训练散列为 `57d8e8a92f6e094bde787baaf40dae31d060692b9617f406e8386848f6125ca1` 和 `7a3da76be5064a13e58261a53b20ebe4a47bdb33f3b359ebbea81c64a5501852`。预检只检查数据和分词。下次启动从 602 和 848 的 Gemma 复核开始，先固定运行脚本和审计清单，输出按计划阶段入 `runs/`。
+2026-12-01，CPU 重新加载只读 Gemma 分词器，核验 63 个不同单词元及历史权重、分词器 SHA-256。宽窄训练与保留题指纹在同模型内配对，三个列表划分的曝光和提示、监督词元预算见 [计划](ICML_2027_PLAN.md#审计判读和计算预算)。1143 的窄、宽有序训练散列为 `57d8e8a92f6e094bde787baaf40dae31d060692b9617f406e8386848f6125ca1` 和 `7a3da76be5064a13e58261a53b20ebe4a47bdb33f3b359ebbea81c64a5501852`。
+
+19:17 从项目根目录启动。封存设计、CPU 预算和逐题数据指纹分别为 `runs/icml_replication/12_1_locked_plan.md`、`12_2_manifest.json` 和 `12_1_inputs.sha256`。Gemma 双更新试跑退出为 0，日志和 JSON 为 `12_1_gemma_smoke.*`。后台 tmux 使用 socket `ai_lab_terminal`、会话 `icml-replication`（`$0`）、窗格 `%0`。服务器 PID `12171` 的父进程为 PID 1，窗格 PID `12172`。启动命令如下。
+
+```sh
+tmux -L ai_lab_terminal new-session -d -s icml-replication \
+  'CUDA_VISIBLE_DEVICES="" /home/zihan/projects/gl_research/arxiv_innovation/.venv/bin/python -B experiments/12_1_run_icml_replication.py > runs/icml_replication/12_1_controller.log 2>&1; trial_status=$?; printf "%s\n" "$trial_status" > runs/icml_replication/12_1_controller.exit; sync runs/icml_replication/12_1_controller.log runs/icml_replication/12_1_controller.exit runs/icml_replication; exit "$trial_status"'
+```
+
+| 阶段 | GPU 0 | GPU 1 |
+|---|---|---|
+| A | Gemma 602，顺序 `44202`、`54202` | Gemma 848，顺序 `44448`、`54448` |
+| B | Qwen 1143，顺序 `44743`、`54743` | Gemma 1143，顺序 `44743`、`54743` |
+
+每个生成配置对应 `runs/icml_replication/<model>_<split>_<order>/width_<6_or_12>_epochs_<4_or_8>.{json,log,exit}`。19:29 已审计 `gemma_602_44202` 和 `gemma_848_44448` 的宽窄两臂，`gemma_602_54202` 和 `gemma_848_54448` 的窄组正在运行。此时剩 12 个四轮配置。控制器先完成 A 和 B 的所有配置，再仅用已见拟合写入 `12_3_extension_selection.json`，按冻结顺序执行最多两个八轮配对。最终完成需要控制器退出为 0、全部选中配置及其逐题产物通过预算和指纹审计，并生成 `12_3_results.json`。
+
+接续先用 `tmux -L ai_lab_terminal list-sessions`、`12_1_controller.log` 和 `12_1_controller.exit` 确认状态。若作业停在中途，保留原控制器日志和退出文件，检查失败原因后用同一入口和新的日志名恢复。脚本复用已审计配置并归档不完整产物。拟合延长选择落盘后再检查保留题结果。
+
+19:35，`gemma_848_54448/width_12_epochs_4` 在建立 CUDA 张量时以 `TypeError: attribute name must be string, not 'str'` 提前退出，退出码 1，无 JSON。六个已完成的四轮配置通过审计。GPU 0 的 `gemma_602_54202/width_12_epochs_4` 仍运行，原控制器等待该臂结束。锁定输入指纹复核通过。先等 GPU 0 的活动配置正常退出，再用独立恢复日志重启原控制器入口。所有保留题比较仍等拟合延长选择落盘。
+
+19:40:51，GPU 0 第四臂通过审计。原控制器退出为 1，累计七臂完成。19:41 在 `icml-replication-recovery` 用原入口和参数复试，`12_1_recovery.log` 和 `.exit` 记录同一异常在另一张量字段再次出现。首份失败被原控制器归档于 `gemma_848_54448/interrupted_20261201T114133_437223Z/`，复试同样在训练前退出。两卡分离的张量探针成功，尚无证据判定异常的底层原因。
+
+技术修正仅调整 `as_tensor` 的四个状态与掩码字段，使用显式 NumPy 数据类型构造 CPU 张量后传入原 GPU。原 trainer 与指纹清单另存于 `12_1_pre_tensor_fix/`。原 trainer 的 SHA-256 为 `41fa21d3a31dc639be84761e108260bfbf754b0818b935c0b95d258d787acd16`，修正后为 `5329b1a69f2d2e4be3bc4934b34881394de243f06de1909b4b2929bea293b160`。两张卡分别对各自模型、列表划分及两种宽度执行 `12_1_tensor_equivalence_gpu*.log` 所记录的逐元素验证。每个模型、划分和宽度的六份张量数据均与原 CPU 路径的值、形状与类型完全相同。训练、评价、选择与统计逻辑沿用冻结设置，审核继续复用原七臂。
+
+19:44，修正后的 GPU 1 同配方两更新试跑成功，见 `12_1_tensor_fix_smoke.*`。按冻结入口重建 `12_2_manifest.json`，与原文件逐字节相同。输入清单仅更新 trainer 一行，完整 SHA-256 检查通过。19:45 从项目根目录启动如下恢复命令。
+
+```sh
+tmux -L ai_lab_terminal new-session -d -s icml-replication-tensor-recovery \
+  'CUDA_VISIBLE_DEVICES="" /home/zihan/projects/gl_research/arxiv_innovation/.venv/bin/python -B experiments/12_1_run_icml_replication.py > runs/icml_replication/12_1_recovery_tensor.log 2>&1; trial_status=$?; printf "%s\n" "$trial_status" > runs/icml_replication/12_1_recovery_tensor.exit; sync runs/icml_replication/12_1_recovery_tensor.log runs/icml_replication/12_1_recovery_tensor.exit runs/icml_replication; exit "$trial_status"'
+```
+
+会话 `$0`、窗格 `%0`，服务器 PID `16975` 由 PID 1 托管，窗格 PID `16976`，无附着客户端。恢复日志确认复用七个审计配置，第二份失败归档于 `gemma_848_54448/interrupted_20261201T114513_754146Z/`。截至 19:47，GPU 1 的进程 `17008` 已写入第一轮日志并继续运行。A 阶段还剩该臂，B 阶段八臂等待，原 GPU 分配不变。完成以 `12_1_recovery_tensor.exit` 为 0、各臂通过预算与指纹审计和 `12_3_results.json` 齐全为准。续接优先查恢复日志、退出文件和该会话。
+
+19:51:14 A 阶段八臂全部通过审计，控制器进入 B。19:58:24 主机重启。旧会话消失，旧控制器日志保留，未写退出文件。A 八臂及 1143 两个模型 `44743` 顺序的窄组产物可读，原计划、训练器和数据指纹完整。1143 两个宽组仅留下未完成日志。19:59 以同一冻结入口恢复，启动命令如下。
+
+```sh
+tmux -L ai_lab_terminal new-session -d -s icml-replication-reboot-recovery \
+  'CUDA_VISIBLE_DEVICES="" /home/zihan/projects/gl_research/arxiv_innovation/.venv/bin/python -B experiments/12_1_run_icml_replication.py > runs/icml_replication/12_1_recovery_reboot.log 2>&1; trial_status=$?; printf "%s\n" "$trial_status" > runs/icml_replication/12_1_recovery_reboot.exit; sync runs/icml_replication/12_1_recovery_reboot.log runs/icml_replication/12_1_recovery_reboot.exit runs/icml_replication; exit "$trial_status"'
+```
+
+会话 `$0`、窗格 `%0`，PID 1 托管服务器 `8304`，窗格 PID `8306`。控制器复用 10 个已经审计的配置。中断日志分别归档到 `qwen_1143_44743/interrupted_20261201T115952_963363Z/`、`gemma_1143_44743/interrupted_20261201T115952_963301Z/`。截至 20:00，GPU 0 的 Qwen 进程 `8358` 和 GPU 1 的 Gemma 进程 `8359` 已从 `44743` 宽组继续。四轮六臂剩余，之后仍按冻结的已见拟合规则挑选延长组。当前控制器验收状态用 `12_1_recovery_reboot.exit`，原始证据仍是预算指纹、逐题产物和 `12_3_results.json`。
+
+20:01 安装并验证专用 CPU 环境 `runs/icml_submission/.venv_cpu/`，PyTorch `2.12.0+cpu`、Transformers `5.10.2`，`pip check` 通过。20:02 启动同一 socket 的 CPU 作业 `icml-supplement-verification`（会话 `$1`、窗格 `%1`、PID `8876`）。该作业等待训练窗格 `8306` 的成功退出文件后打包，并在空目录重建。命令从项目根目录执行。
+
+```sh
+tmux -L ai_lab_terminal new-session -d -s icml-supplement-verification \
+  '(set -eu; trial_exit=runs/icml_replication/12_1_recovery_reboot.exit; printf "Waiting for audited training in pane PID 8306.\n"; while [ ! -s "$trial_exit" ] && kill -0 8306 2>/dev/null; do sleep 15; done; test "$(cat "$trial_exit")" = 0; sh experiments/13_4_verify_icml_supplement.sh "$PWD/runs/icml_submission/.venv_cpu/bin/python") > runs/icml_submission/13_4_verification.log 2>&1; trial_status=$?; printf "%s\n" "$trial_status" > runs/icml_submission/13_4_verification.exit; sync runs/icml_submission/13_4_verification.log runs/icml_submission/13_4_verification.exit runs/icml_submission; exit "$trial_status"'
+```
+
+复现验收需要 `13_4_verification.exit` 为 0、`icml_2027_supplement.zip` 存在，以及 `icml_2027_supplement.sha256` 校验通过。两份日志和输入目录保留。若重启打断，先核对训练控制器和成功退出文件，再从已有产物继续。 [复现说明](REPRODUCIBILITY.md#icml-submission-staging)
+
+20:05，1143 的 `44743` 顺序两模型宽组已经完成并审计。累计四轮 12/16，`54743` 顺序的两张卡均从窄组接续。
+
+20:09–20:11，两个模型 `54743` 窄组均通过审计，累计 14/16。Qwen 宽组首试在导入 PyTorch 的注册路径出现段错误，退出 139，归档在 `qwen_1143_54743/interrupted_20261201T120958_578992Z/`。同参第二次启动已进入训练。Gemma 宽组同步运行。框架、输入和预算不变。
+
+20:17，全部 16 个四轮配置通过审计。只依据四轮已见题准确率，选择 Gemma 1143 / `44743` 双臂延长至八轮，宽臂为 90.12%。两臂于 20:27、20:37 依次通过审计，分别完成 4,320 次更新，四轮与八轮的测试题和干预题对一致。两套训练在第一、第四轮的原评估和条件修正逐题一致，第四轮五种干预的预测也完全一致。18 个成功运行在 trainer 内累计计时 1.827 GPU 小时，另有保留的启动失败和中断日志。训练控制器退出码为 0，最终再次通过完整输入指纹检查。 [结果](COVERAGE_RECHECK_RESULTS.md#icml-2027-的跨检查点与新保留输入复核)
+
+20:38，CPU 复现作业退出为 0，历史 14 份汇总、标注策略、主图 PNG 和新增复核 JSON 从新解包目录重建并逐字节通过。`icml_2027_supplement.zip` 含 203 项，大小为 4,101,588 字节，压缩数据及 SHA-256 检查通过。 [复现与校验](REPRODUCIBILITY.md#icml-submission-staging)

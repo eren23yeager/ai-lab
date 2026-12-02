@@ -1,0 +1,305 @@
+\documentclass{article}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{icml2027}
+
+\icmltitlerunning{Where Input Coverage Helps Compositional Execution}
+
+\begin{document}
+\twocolumn[
+\icmltitle{Where Training Input Coverage Helps Compositional Execution}
+\begin{icmlauthorlist}
+\icmlauthor{Anonymous Author(s)}{anon}
+\end{icmlauthorlist}
+\icmlaffiliation{anon}{Anonymous Institution}
+\icmlcorrespondingauthor{Anonymous Author(s)}{anon@example.org}
+\icmlkeywords{compositional generalization, data coverage, intermediate states}
+\vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+
+\begin{abstract}
+At fixed fine-tuning exposure, can broader input coverage help a model produce a correct intermediate state, use a state it is given, or both? We compare paired fine-tunes on three-step list and string programs, holding the program set and test examples fixed. In eight prespecified list comparisons across Qwen and Gemma, wider coverage improved second-state accuracy in all eight and natural-prefill final accuracy in six. Supplying the correct second state helped the narrow arm more in all eight comparisons, including two in which it already led in final accuracy. In one Qwen list pair, exact terminal transitions absent from both fine-tunes accounted for 4.85 of the 5.56 points that remained when both states were supplied. Advantages in following a substituted state varied across checkpoints and training orders, and changed sign after matched extensions in individual list and string pairs. Using repair gains to allocate training labels also produced effects of both signs.
+\end{abstract}
+
+\section{Introduction}
+For an executor that writes an intermediate result after each operation, a wrong final answer can reflect either an incorrect state or an incorrect continuation from a correct state. Training on a wider set of inputs may improve both. For example, a model that has learned prefix maxima can still fail a program ending in that operation if an earlier filter gives it the wrong list. Supplying the correct filter output allows the two possibilities to be probed on the same example.
+
+We widen the support of raw training inputs while keeping the training programs, exposure budget, and evaluated examples fixed. The wide arm sees additional inputs in place of repeats. We measure the difference in final accuracy before and after supplying a correct intermediate state. To study the gap that remains under identical correct states, we audit fine-tuning exposure to each exact terminal operation and its argument. We also replace the terminal argument with another legal state and vary the original input separately. This gives a behavioral test of whether the executor follows the supplied state. Finally, we compare the value of acquiring different intermediate training labels under a fixed quota, using the repair measurements to define one of the allocation policies.
+
+\section{Setup and measurements}
+\paragraph{Programs and input support.}
+The list domain uses three-position programs assembled from integer maps, selection, reordering, scans and slicing operations in DeepCoder \citep{shi2024}. Inputs are four-element lists over six integers. Narrow and wide models receive 72 and 144 distinct compound inputs, respectively, and share a 72-input holdout, a set of 108 training programs, and 576 single-operation examples. The main test set pairs held-out programs with held-out inputs. On the full finite input domain, narrow support, and held-out support, we exclude candidates equivalent to training programs, programs of length at most two, or another retained test program. We also test a public string domain with 60 and 120 training inputs and a 60-input holdout. Appendix~\ref{app:design} gives the support rules and exposure counts.
+
+\paragraph{Training.}
+We fine-tune Qwen3-0.6B Base \citep{yang2025} and use Gemma 3 1B IT \citep{gemma2025} for the cross-checkpoint comparison. Each pair starts from the same weights and uses AdamW at $3\times10^{-5}$, batch size 32, and frozen input and output embeddings. Each compound training row supplies all three states. Wide coverage replaces the narrow arm's second exposure to each compound row with an exposure to an additional input. The same single-operation examples are repeated three times in both arms. Per-program exposure, marginal input symbol counts, supervised tokens, and updates match within a pair. The fine-tunes use a shared row permutation each epoch within a pair. Prompt token counts are matched within each checkpoint. Each state block uses six tokens with right padding and is scored by exact match. Four epochs is the main evaluation point.
+
+\paragraph{Matched state repair.}
+Let $s_1,s_2,s_3$ be the true states, and let $\hat s_1,\hat s_2$ be the states generated from the problem. The natural condition prefills $\hat s_1,\hat s_2$ and greedily decodes the six-token answer block. The second-state condition prefills $\hat s_1,s_2$ and uses the same continuation. We also supply $s_1,s_2$ jointly, or supply $s_1$ and regenerate the second state. Define $G_c=A_{\mathrm{wide},c}-A_{\mathrm{narrow},c}$ for condition $c$. The main contrast is
+\begin{equation}
+ R = G_{\mathrm{natural}}-G_{\mathrm{repair\ 2}}.
+ \label{eq:repair}
+\end{equation}
+Equivalently, $R$ is the narrow model's accuracy gain from repair minus the wide model's gain. The repaired second state can bypass earlier errors and can be inconsistent with the generated first state. We therefore report natural second-state accuracy separately and inspect the subset where both models generated the correct first state and the exact second transition was absent from both fine-tunes. Supplying both correct states fixes the full continuation prompt across arms. That prompt retains the original input and program. In the substitution and context controls, we can make the original problem and the supplied state imply different final answers. Paired percentile intervals over 10,000 program resamples describe test-program variation conditional on the fitted models and sampled inputs. We report training-order results separately.
+
+\paragraph{Prespecified list replications.}
+For the cross-checkpoint comparison, we repeat the Qwen evaluations on splits 602 and 848 with Gemma 3 1B IT and two shared orders per split. The splits were chosen because the original runs showed a large repair effect on 602 and a large residual on 848. For the held-out-input comparison, we use the first seed from 1101 whose holdout is disjoint from all six earlier list holdouts used in this study. The resulting split, 1143, has 72 held-out inputs and 82 test programs. Of the 72 inputs, 48 appeared in earlier compound training sets, and all 82 program templates appeared in earlier test sets. Both checkpoints start from their original weights for each run. Split 1143's raw inputs are held out of its own fine-tuning prompts. We repeat two shared orders per checkpoint.
+
+Each replication requires at least three of four positive $R$ values and positive group means, using split as the group for the cross-checkpoint comparison and checkpoint for the held-out-input comparison. We extend both arms to eight epochs for up to two pairs whose four-epoch seen-program, seen-input accuracy falls below 95\% in either arm, taking the first qualifying pairs in the frozen run order. This selection uses only the seen check. The four-epoch comparisons remain the primary results.
+
+\section{Supplying the second state helps the narrow arm more}
+In the four original list pairs, wider coverage improved free-decoded held-out accuracy by 0.68, 6.68, 2.43 and 7.20 points after four epochs. Across the four pairs, second-state repair reduced the natural-prefill gap by 0.39, 5.11, 0.82 and 1.63 points, respectively (Figure~\ref{fig:coverage}). The program-resampling interval for 601 crossed zero. On the 4,311 examples of split 602 where both models generated the correct first state and neither fine-tune included the exact second transition, the wide model produced the correct second state 8.82 points more often. On that subset, the natural-prefill gap fell from 9.21 to 2.18 points after repair. Subset membership depends in part on the models' predictions.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.90\textwidth]{coverage_repairs.png}
+\caption{Wide-minus-narrow exact final accuracy after four epochs. Each of the three conditions prefills two six-token state blocks and greedily decodes the same six-token final answer block. Error bars are descriptive 95\% intervals from paired program resampling within each split. Sample size denotes the number of examples per arm.}
+\label{fig:coverage}
+\end{figure*}
+
+We selected splits 602 and 848 after the initial experiments and fixed two additional shared permutations per split before training again. They previously showed a large reduction and a large residual, respectively. All four additional pairs showed positive reductions, 3.46 and 4.23 points on 602 and 0.41 and 0.47 points on 848. This met the prespecified criterion of at least three positive pairs and a positive mean for each split. The magnitude on 848 was smaller under both new orders (Table~\ref{tab:qwen_orders}). On the public string task, second-state generation improved by 2.92 to 13.91 points across four split-order pairs and second-state repair narrowed the gap in all four.
+
+\input{replication.tex}
+
+\section{What remains after the states are supplied}
+\paragraph{Exact terminal exposure.}
+We index each occurrence in fine-tuning by operation and its immediate input, across compound positions and single-operation prompts. On list split 848, a 5.56-point gap remained with both states supplied. Among the 3,389 examples whose exact terminal transition was absent from both fine-tunes, the wide and narrow arms scored 95.43\% and 86.04\%, a difference of 9.38 points. This stratum contributed 4.85 points to the full-split residual. Transitions encountered only by the wide arm contributed 0.05 points. On split 602, examples absent from both fine-tunes contributed 1.48 of the 1.58 residual points (Table~\ref{tab:exposure}). Direct recall of a terminal transition from fine-tuning requires that exact key to occur in the training set. Experience with related inputs or operations remains a candidate explanation for the differences on absent transitions.
+
+\paragraph{State substitution and input context.}
+We pair test examples that share a program and initial-input multiset, match in second-state and final-answer lengths, and produce different final answers. Both exact terminal transitions must be absent in both fine-tuning sets. We replace the recipient's second state with the donor's correct second state. Following means returning the symbolic application of the recipient's terminal operation to the supplied state. Two self-consistent prefixes and two variants changing the initial input while retaining both states give matched controls (Appendix~\ref{app:substitution}). On the original 848 comparison, the wide and narrow models followed the substitute on 95.86\% and 85.23\% of 894 pairs, a gap of 10.63 points (paired-program interval $[6.51,15.50]$). On 602, the rates were 98.43\% and 93.16\% of 892 pairs, a gap of 5.27 points ($[2.11,8.95]$). Four further training-order comparisons yielded gaps of 7.40 and 6.17 points on 602 and 2.24 and 4.14 on 848. On the original pairs, changing only the initial input shifted following accuracy by at most 0.45 points in either arm. Individual answers still changed on up to 1.57\% of those context comparisons.
+
+In the eight prespecified replication pairs, the substitution-following gap was positive in six and negative in two (Table~\ref{tab:replication_terminal}). On 848 with order 44448, Gemma's following gap was $-7.61$ points. Its gap with both true states also reversed relative to the original Qwen pair, and transitions absent from both Gemma fine-tunes contributed $-3.94$ of the $-5.01$ points. On 1143, the Gemma pair selected by the seen-fit check changed from $-7.11$ points of following gap at four epochs to $+5.53$ at eight epochs. The two fixed-state context swaps shifted following rates by at most 0.40 points in any four-epoch replication arm. These comparisons support state following in the matched interventions and show that its coverage dependence varies among fitted executors.
+
+\paragraph{Transfer and training progress.}
+We prespecified a positive substitution-following gap in at least three of four string pairs and a mean of at least 2.00 points on each string split. The positive-count condition held, and the means were 0.98 and 15.46 points, so the full criterion failed. With both states held fixed, the largest change in following accuracy under an input swap was 1.03 points across the four pairs, below the prespecified 2.00-point threshold. Up to 4.38\% of individual answers changed (Table~\ref{tab:strings}).
+
+The largest string following gap, 25.26 points, coincided with 78.79\% versus 98.67\% seen-input accuracy. We extended both arms to eight epochs under the same order. At six epochs both arms reached 100\% on the seen check, the narrow model correctly appended the required suffix on all 202 relevant substitution cases, and the following gap fell to $-0.52$ points. It was $-1.03$ at eight epochs. The 26.29-point decrease from epoch four to eight has a descriptive paired-program interval of $[14.50,38.58]$. The narrow arm's suffix omissions fell from 86 to zero during the same interval. At eight epochs the natural-prefill gap was 17.29 points and the gap with both correct states supplied was 3.75. The full held-out evaluation also includes other terminal operations.
+
+\section{Repair gains and label allocation}
+We tested whether a state-repair diagnostic predicts the training value of acquiring a label for that state. A development probe supplies one correct state at a time and measures the change in final accuracy by middle operation. This defines a fixed allocation between the two positions. On new input splits, each learner receives the final answer and one intermediate label per training example. Four policies request the first state, request the second state, use the diagnostic's allocation within each middle-operation group, or randomly redistribute the same position quotas. Separate state queries ensure evaluation needs only the original input and program.
+
+At four epochs, always labeling the second step led always labeling the first by 2.40 and 0.24 points across the two splits. On split 719 the guided policy led the quota-matched random policy by 3.57 points under one shared order, then trailed by 2.64 after changing the shared order. On split 714, holding the alternative training order fixed and changing the random assignment moved the gap from $-2.79$ to $+1.11$ points (Table~\ref{tab:label_allocation}). A test-time repair can skip errors already made. The value of supervising that state depends on how the label changes the learned executor. The observed sign changes qualify the use of repair gains to allocate labels.
+
+\section{Related work and limitations}
+\paragraph{Coverage and compositional generalization.}
+\citet{zhou2023} identify training diversity and reduced repetition as factors in compositional generalization. \citet{pruthi2026} show that function equivalence can inflate compositional generalization estimates and that broader module context coverage can improve generalization. \citet{ma2026} vary the irreducibility of supervised data for program synthesis. \citet{kong2026} study module discovery and reuse under supervised fine-tuning and reinforcement learning. Our comparison fixes the program set and changes how many raw inputs occur, then measures how the observed accuracy gap responds to edits of a visible state. The functional-equivalence evidence studied by \citet{chang2026} illustrates a source of related training experience that can vary even among transitions absent from fine-tuning.
+
+\paragraph{Intermediate states.}
+Intermediate outputs support composition in controlled sequence tasks \citep{ramesh2024}, and learned execution subgoals support program synthesis \citep{shi2024}. \citet{dziri2023} analyze local and propagated errors by checking nodes in generated computation graphs. Trace edits probe behavioral reliance on intermediate text \citep{lanham2023}. Activation edits can test whether a later operation uses a hypothesized internal register \citep{shih2026}. Our reference operators let us verify both the state supplied to the frozen executor and the answer expected after an edit. Work on active selection for process reward models and progress-based rewards \citep{duan2025,setlur2024} uses step-level signals to train verifiers. Our label-allocation contrast tests which correct state to supervise in the executor itself.
+
+The formal scope is three-step programs in finite list and string domains. Coverage also changes individual repetition frequencies. The exposure audit covers fine-tuning, and the two checkpoints have different upstream training histories. Selected donor pairs use matched program and input multiset. The intervals capture test-program variability conditional on the fitted models. These restrictions constrain claims about natural-language problems, other checkpoints, and internal representations. Across the four-epoch replication pairs, the second-state generation difference and the response to repair had more consistent signs than the final-answer and substitution-following gaps.
+
+\section*{Impact Statement}
+This work studies how training input support changes the execution behavior of small language models in finite tasks. The evaluation and audit may help researchers identify where a sequential model fails. Transfer to natural-language workflows and higher-stakes applications requires separate evidence, because the tasks here have executable, exact intermediate targets.
+
+\section*{AI Disclosure Statement}
+OpenAI Codex assisted with research questions and protocols, implementation and auditing, analysis and interpretation of results, literature checks, and substantial drafting and revision of the manuscript and figures. The reported quantitative results were checked against saved per-example evaluations and rebuilt on CPU. The task generators were checked against executable reference operations, training and evaluation budgets, and recorded fingerprints. The experimental outcomes come from the specified checkpoints and deterministic task operators.
+
+\begin{thebibliography}{14}
+\bibitem[Chang et~al.(2026)]{chang2026}
+Chang, H. et~al. Characterizing Pattern Matching and Its Limits on Compositional Task Structures. \emph{arXiv:2505.20278v3}, 2026.
+\bibitem[Duan et~al.(2025)]{duan2025}
+Duan, K. et~al. Efficient Process Reward Model Training via Active Learning. \emph{arXiv:2504.10559}, 2025.
+\bibitem[Dziri et~al.(2023)]{dziri2023}
+Dziri, N. et~al. Faith and Fate: Limits of Transformers on Compositionality. \emph{NeurIPS}, 2023.
+\bibitem[Gemma Team(2025)]{gemma2025}
+Gemma Team. Gemma 3 Technical Report. \emph{arXiv:2503.19786}, 2025.
+\bibitem[Kong et~al.(2026)]{kong2026}
+Kong, L. et~al. From Reasoning Traces to Reusable Modules: Understanding Compositional Generalization in Language Model Reasoning. \emph{ICML}, PMLR 306:60023--60050, 2026.
+\bibitem[Lanham et~al.(2023)]{lanham2023}
+Lanham, T. et~al. Measuring Faithfulness in Chain-of-Thought Reasoning. \emph{arXiv:2307.13702}, 2023.
+\bibitem[Ma and Anand(2026)]{ma2026}
+Ma, E. and Anand, N. Irreducible Supervision Enables Compositional Generalization in Post-Training. \emph{arXiv:2611.38365}, 2026.
+\bibitem[Pruthi et~al.(2026)]{pruthi2026}
+Pruthi, P., Yuan, A., D'Amour, A., and Jensen, D. Evaluating Compositional Generalization in Transformers: The Role of Composition Equivalence and Module Coverage. \emph{NeurIPS, Evaluations and Datasets Track}, 2026. arXiv:2611.13498v2.
+\bibitem[Ramesh et~al.(2024)]{ramesh2024}
+Ramesh, R., Lubana, E.~S., Khona, M., Dick, R.~P., and Tanaka, H. Compositional Capabilities of Autoregressive Transformers: A Study on Synthetic, Interpretable Tasks. \emph{ICML}, PMLR 235:42074--42103, 2024.
+\bibitem[Setlur et~al.(2024)]{setlur2024}
+Setlur, A. et~al. Rewarding Progress: Scaling Automated Process Verifiers for LLM Reasoning. \emph{arXiv:2410.08146}, 2024.
+\bibitem[Shi et~al.(2024)]{shi2024}
+Shi, K. et~al. ExeDec: Execution Decomposition for Compositional Generalization in Neural Program Synthesis. \emph{ICLR}, 2024.
+\bibitem[Shih et~al.(2026)]{shih2026}
+Shih, B., Winnicki, J., and Darve, E. When Does Activation Steering Change What a Model Computes From? \emph{arXiv:2606.29522v2}, 2026.
+\bibitem[Yang et~al.(2025)]{yang2025}
+Yang, A. et~al. Qwen3 Technical Report. \emph{arXiv:2505.09388}, 2025.
+\bibitem[Zhou et~al.(2023)]{zhou2023}
+Zhou, X., Jiang, Y., and Bansal, M. Data Factors for Better Compositional Generalization. \emph{EMNLP}, pp. 14549--14566, 2023.
+\end{thebibliography}
+
+\clearpage
+\appendix
+\section{Dataset, training, and evaluation details}
+\label{app:design}
+The list input domain contains all $6^4$ tuples over $\{-3,-2,-1,1,2,3\}$. The 216 possible programs cross three banks with six operations each. The original training support selects the 108 triples whose operator indices sum to $0$, $1$ or $2$ modulo six. The two rotated list splits exchange those residues with $3$, $4$ and $5$. Training uses narrow input orbits and expands to additional orbits of four-element multisets. Each orbit contains every permutation of a multiset with one duplicated value and two distinct singleton values. The input holdout has separate orbits. Preserving the count of individual symbols allows their joint support and row frequencies to change. Single-operation prompts are generated from states reachable under narrow coverage, after excluding held-out raw inputs.
+
+The string generator uses five-character strings drawn from $\{{\tt a,b,c,e,A,1}\}$, with three copies of one character and two of another. The two coverage conditions share their 60-input holdout and the intersection of eligible semantic program classes. New string validation splits 1008 and 1017 share 32 testing program templates, and each tests 1,920 examples. They have no shared held-out raw inputs. The list and string models see 17,280 and 14,688 training rows per epoch and perform 540 and 459 updates. Full-trace supervision supplies 290,304 and 243,648 tokens per epoch. Pure-answer controls match tensor size and update count and use the final block's supervision with two fixed padding blocks in the prefix. Those controls provide fewer labels than full traces.
+
+State tokens are characters or single-character integer encodings. We restrict training and prediction to the 63 allowed single-token output symbols including the padding symbol. The model uses a fully supervised, three-block trace on compound examples and a single block on atomic examples. We use float32 parameters and bfloat16 autocast during training. The tokenizer and checkpoint revisions, the batch-order seeds, and the ordered fingerprints are recorded in the supplementary code and data. The list and string domains use pinned operator revisions. Paired calculations retain all selected rows within a resampled program.
+
+\section{Training-order results on lists}
+\begin{table}[t]
+\centering
+\caption{Four-epoch list order comparison in percentage points. Each shared order pairs the wide and narrow models. Intervals resample paired programs and are conditional on the two trained models.}
+\label{tab:qwen_orders}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Split & Order & Natural & Repair 2 & Both & Reduction (95\% CI)\\
+\midrule
+602 & 44202 & 6.69 & 1.58 & 1.58 & 5.11 [3.58, 6.82]\\
+602 & 54202 & 6.76 & 3.30 & 3.30 & 3.46 [2.27, 4.80]\\
+602 & 64202 & 6.90 & 2.67 & 2.67 & 4.23 [2.83, 5.79]\\
+848 & 44448 & 7.22 & 5.59 & 5.56 & 1.63 [0.93, 2.43]\\
+848 & 54448 & 1.59 & 1.18 & 1.18 & 0.41 [0.09, 0.79]\\
+848 & 64448 & 2.67 & 2.20 & 2.20 & 0.47 [0.21, 0.79]\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Replication diagnostics}
+The three list holdouts used in the replications contain 6,336, 6,552, and 5,904 examples for splits 602, 848, and 1143. The subgroup in Table~\ref{tab:replication_diagnostic} contains only rows where both models generate the correct first state and neither fine-tune contains the exact second transition. Because it conditions on both models' outputs, its size can vary across orders and checkpoints. The training fit check uses 1,296 rows shared by the two arms.
+
+\begin{table*}[t]
+\centering
+\caption{Additional diagnostics for the replications. $R_1$ is the all-row contrast at epoch one. Repair 1 is the all-row gap after fixing the first state and regenerating the second. Fit entries are narrow and wide accuracies in percent. $\Delta S_2$ and $R$ in the final columns refer to the subgroup. Gaps and contrasts are in points.}
+\label{tab:replication_diagnostic}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lllrrrrrr}
+\toprule
+Split & Model & Order & $R_1$ & Repair 1 & Fit (N / W) & Subgroup rows & $\Delta S_2$ & $R$\\
+\midrule
+602 & Gemma & 44202 & 4.36 & 10.70 & 99.38 / 99.92 & 4,271 & 11.03 & 7.68\\
+602 & Gemma & 54202 & 9.19 & 6.68 & 100.00 / 99.46 & 4,260 & 9.13 & 6.22\\
+848 & Gemma & 44448 & 9.89 & $-2.37$ & 99.69 / 97.07 & 5,107 & 4.62 & 3.27\\
+848 & Gemma & 54448 & 11.02 & 6.73 & 99.23 / 99.46 & 5,040 & 9.25 & 6.55\\
+1143 & Qwen & 44743 & 2.95 & 3.15 & 99.69 / 99.92 & 4,375 & 1.49 & 0.96\\
+1143 & Qwen & 54743 & $-2.63$ & 3.01 & 99.38 / 99.38 & 4,369 & 1.44 & 1.03\\
+1143 & Gemma & 44743 & 5.67 & $-2.03$ & 99.15 / 90.12 & 4,369 & 2.93 & 2.54\\
+1143 & Gemma & 54743 & 5.28 & 8.11 & 99.85 / 98.77 & 4,333 & 8.91 & 7.04\\
+\midrule
+1143 & Gemma (8 ep.) & 44743 & 5.67 & 4.66 & 99.54 / 99.31 & 4,355 & 5.88 & 4.02\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Replication terminal audits use the same exposure definition and five intervention prefixes as the original list comparisons. The counts of examples with both, wide-only, and neither exposure are 3,060, 336, and 2,940 on 602, 2,807, 356, and 3,389 on 848, and 2,956, 128, and 2,820 on 1143. The substitution evaluations use 892, 894, and 760 donor pairs, respectively. The supplement includes predictions for all five controls and the row-level correctness data for all epochs.
+
+\begin{table*}[t]
+\centering
+\caption{Terminal diagnostics for the list replications in points. Each exposure column gives the accuracy difference under both true states for that training-exposure stratum. Contribution is the part of the full residual coming from the neither stratum. Following measures the response to replacing only the second state. Context is the largest absolute within-arm change in following accuracy under either fixed-state input swap.}
+\label{tab:replication_terminal}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lllrrrrrr}
+\toprule
+Split & Model & Order & Both & Wide only & Neither & Contribution & Following (95\% interval) & Context\\
+\midrule
+602 & Gemma & 44202 & 0.00 & 0.30 & 8.57 & 3.98 & 9.19 [4.35, 14.57] & 0.34\\
+602 & Gemma & 54202 & 0.00 & 0.00 & 3.27 & 1.52 & 4.15 [$-0.47$, 9.26] & 0.34\\
+848 & Gemma & 44448 & $-1.82$ & $-5.34$ & $-7.61$ & $-3.94$ & $-7.61$ [$-12.49$, $-3.08$] & 0.34\\
+848 & Gemma & 54448 & 0.00 & 1.69 & 2.66 & 1.37 & 2.46 [0.45, 4.78] & 0.34\\
+1143 & Qwen & 44743 & $-0.03$ & 10.16 & 4.72 & 2.25 & 6.58 [3.61, 9.90] & 0.26\\
+1143 & Qwen & 54743 & 0.54 & 12.50 & 3.62 & 1.73 & 3.82 [1.38, 6.50] & 0.13\\
+1143 & Gemma & 44743 & $-2.60$ & 21.88 & $-5.71$ & $-2.73$ & $-7.11$ [$-13.61$, $-1.23$] & 0.39\\
+1143 & Gemma & 54743 & 0.14 & 1.56 & 4.15 & 1.98 & 5.00 [1.36, 9.16] & 0.26\\
+\midrule
+1143 & Gemma (8 ep.) & 44743 & $-1.35$ & 10.94 & 4.15 & 1.98 & 5.53 [1.50, 10.15] & 0.53\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{State substitution controls}
+\label{app:substitution}
+Let $A$ and $B$ denote the original recipient and donor inputs with states $A_1,A_2$ and $B_1,B_2$. We compare prefixes $(A,A_1,A_2)$, $(A,A_1,B_2)$, $(B,A_1,A_2)$, $(A,B_1,B_2)$, and $(B,B_1,B_2)$, with the shared program in every prefix. Each trial has two eligible states that yield different symbolic final answers. Sampling selects up to 16 eligible recipients per program and one eligible donor per recipient. The sampled pairs are fixed before scoring the models. We score both continuation from the supplied second state and the answer induced by the original problem. Exact transition exposure is counted across all fine-tuning positions and one-operation examples.
+
+For one sampled example on split 602, the program adds one, keeps positive entries, and computes the prefix maximum. The recipient input $[1,1,3,2]$ yields second state $[2,2,4,3]$ and final answer $[2,2,4,4]$. The donor input $[1,3,1,2]$ yields second state $[2,4,2,3]$ and final answer $[2,4,4,4]$. With only the second state replaced, the prefix retains the recipient input and first state. The substitution target is $[2,4,4,4]$. The context control changes the input while retaining both recipient states, so its target is $[2,2,4,4]$.
+
+\begin{table}[t]
+\centering
+\caption{Four-epoch following rates (\%) in the original list interventions. The target is the terminal operation applied to the provided second state. The first and last rows use self-consistent prefixes.}
+\label{tab:terminal_controls}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrr}
+\toprule
+& \multicolumn{2}{c}{602 ($n=892$)} & \multicolumn{2}{c}{848 ($n=894$)}\\
+Prefix & Narrow & Wide & Narrow & Wide\\
+\midrule
+$(A,A_1,A_2)$ & 93.95 & 97.09 & 86.02 & 96.53\\
+$(A,A_1,B_2)$ & 93.16 & 98.43 & 85.23 & 95.86\\
+$(B,A_1,A_2)$ & 94.17 & 97.42 & 85.79 & 96.53\\
+$(A,B_1,B_2)$ & 93.05 & 97.87 & 86.47 & 95.75\\
+$(B,B_1,B_2)$ & 92.94 & 97.42 & 86.47 & 95.97\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:terminal_controls} shows all five conditions for the original list pairs. With only the second state replaced, the narrow model on 848 returned the recipient's original answer on six trials, and the wide model did so on none. Both models could miss both candidate answers. For example, the wide model predicted $[6,4,0,-4]$ when given $[6,-2,-4,6]$ as the argument to prefix addition, which yields $[6,4,0,6]$.
+
+\section{Terminal exposure and string validation}
+An exact terminal transition is the ordered pair of the terminal operation name and the correct second state. The same operation can occur in multiple positions. We count each matching compound or single-operation training exposure. The single-operation examples are common to both arms, so wide-only keys come from compound training. A stratum's contribution to the full gap is its wide-minus-narrow net count divided by the total number of test examples. On 848, prefix addition and subtraction accounted for 3.37 points of the full residual on absent transitions. For split 602, the length-three subgroup of absent states had a $-0.71$-point gap. The supplement contains the joint breakdown by operation and state length and the exposure count for each evaluated row.
+
+\begin{table}[t]
+\centering
+\caption{Exact terminal exposure with both states supplied. $N$ and $W$ are narrow and wide accuracy in percent. $G$ is the within-stratum gap, and $C$ is its contribution to the full gap, both in points.}
+\label{tab:exposure}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrrrr}
+\toprule
+Split & Exposed in & Rows & $N$ & $W$ & $G$ & $C$\\
+\midrule
+602 & Both & 3,060 & 99.77 & 99.97 & 0.20 & 0.09\\
+602 & Wide only & 336 & 100.00 & 100.00 & 0.00 & 0.00\\
+602 & Neither & 2,940 & 93.33 & 96.53 & 3.20 & 1.48\\
+848 & Both & 2,807 & 98.47 & 100.00 & 1.53 & 0.66\\
+848 & Wide only & 356 & 99.16 & 100.00 & 0.84 & 0.05\\
+848 & Neither & 3,389 & 86.04 & 95.43 & 9.38 & 4.85\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table*}[t]
+\centering
+\caption{Four-epoch string validation by split and shared training order. The four coverage metrics and following difference are wide minus narrow, in points. The intervals resample programs. Context is the largest absolute within-arm change from an input swap with both supplied states fixed.}
+\label{tab:strings}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Split & Order & Second state & Natural & Repair 2 & Both states & Following (95\% CI) & Context\\
+\midrule
+1008 & 44608 & 5.94 & 5.47 & 0.05 & 0.05 & 0.00 [$-1.94$, 1.94] & 0.44\\
+1008 & 54608 & 2.92 & 2.24 & $-0.42$ & $-0.42$ & 1.97 [$-1.11$, 5.81] & 0.22\\
+1017 & 44617 & 10.73 & 13.18 & 2.81 & 2.81 & 5.67 [1.29, 11.08] & 0.77\\
+1017 & 54617 & 13.91 & 29.64 & 24.64 & 24.53 & 25.26 [14.18, 36.75] & 1.03\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Label-allocation protocol}
+The probe uses first-epoch narrow-coverage models in splits 601 and 602. In a group indexed by middle operation, we divide the positive part of each first- or second-state repair gain by the sum of both positive gains. A zero sum assigns equal probability. The derived quotas are fixed before fitting the downstream models. The two mixed policies allocate 1,894 first-state labels and 5,882 second-state labels per split before training repetitions. Each configuration uses 2,160 updates and 787,968 supervised tokens. The comparison policies keep both final and intermediate token budgets fixed, with one queried intermediate block and one separate final-answer query per compound example. The development probe uses complete states and additional inference, while the budget match concerns the downstream training runs. Reproduction outputs include the policy fingerprint and accuracy by split, checkpoint, order and label assignment.
+
+\begin{table}[t]
+\centering
+\caption{Guided-minus-random final accuracy in points after four epochs. $T$ indexes the shared training order and $A$ the quota-matched random assignment. Guided assignments stay fixed within each split.}
+\label{tab:label_allocation}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+Split & $T_0,A_0$ & $T_0,A_1$ & $T_1,A_0$ & $T_1,A_1$\\
+\midrule
+714 & $-1.46$ & $-1.00$ & $-2.79$ & 1.11\\
+719 & 3.57 & 2.90 & $-2.64$ & $-2.08$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}
