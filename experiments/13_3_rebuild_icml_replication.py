@@ -8,6 +8,7 @@ from stage_9_2_terminal_intervention import SPLIT, fingerprint, pair_plan
 
 
 study = import_module("12_2_audit_icml_replication")
+gemma_848 = import_module("12_4_summarize_gemma_848")
 
 
 def verify_design(manifest):
@@ -54,6 +55,9 @@ def main():
     result = study.summarize_results(manifest, selection)
     assert path.read_bytes() == expected, "Rebuilt ICML summary differs from the archived results."
     print(result)
+    followup = json.dumps(gemma_848.rebuild(), indent=2) + "\n"
+    assert followup == gemma_848.OUTPUT.read_text(), "Rebuilt Gemma 848 follow-up differs from the archived results."
+    print("Matched the post hoc Gemma 848 run and paired epoch contrast.")
 
 
 if __name__ == "__main__":

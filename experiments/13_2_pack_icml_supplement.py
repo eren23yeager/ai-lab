@@ -65,11 +65,15 @@ def replication_files():
     manifest = REPLICATION / "12_2_manifest.json"
     selection = REPLICATION / "12_3_extension_selection.json"
     expected = REPLICATION / "12_3_results.json"
+    assert (REPLICATION / "12_4_gemma_848_controller.exit").read_text().strip() == "0"
     paths = [manifest, selection, expected, Path("experiments/4_1_train_string_lm.py"),
+             REPLICATION / "12_4_gemma_848_results.json",
              Path("experiments/12_2_audit_icml_replication.py"),
+             Path("experiments/12_4_summarize_gemma_848.py"),
              Path("experiments/13_3_rebuild_icml_replication.py")]
     jobs = [(name, 4) for name in json.loads(manifest.read_text())]
     jobs.extend((name, 8) for name in json.loads(selection.read_text())["selected"])
+    jobs.append(("gemma_848_44448", 8))
     for name, epochs in jobs:
         for width in (6, 12):
             base = REPLICATION / name / f"width_{width}_epochs_{epochs}"

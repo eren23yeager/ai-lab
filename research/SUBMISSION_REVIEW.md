@@ -39,3 +39,7 @@
 **待作者确认。** 复核正文中的结果与主张，核对披露所列的构思、方法、实现、分析、文献和写作帮助是否完整，确认正式作者名单及 OpenReview 账号。建议投稿属于截至 12 月 2 日的研究判断。正式提交和账号信息由作者决定。北京时间 2027-01-15 19:59 截止摘要，01-23 19:59 截止全文。 [AI 使用政策](https://icml.cc/Conferences/2027/UseOfGenerativeAIByAuthors) · [主会征稿](https://icml.cc/Conferences/2027/CallForPapers)
 
 12 月 2 日，作者选择先审读稿件和披露。审读基准为同目录 SHA-256 清单所核验的匿名 PDF 与复现 ZIP。接续以作者反馈为准。 [稿件校验值](../runs/icml_submission/icml_2027_draft.sha256) · [复现包校验值](../runs/icml_submission/icml_2027_supplement.sha256)
+
+12 月 2 日，按作者提供的英文稿更新摘要和引言，核对主要数字、末步暴露审计和输入替换对照的适用范围。概念协议图引用暂省略。用 `sh experiments/13_1_build_icml_pdf.sh` 重新编译匿名稿并检查排版，第 2–6 节交叉引用均已解析，正文五页，含参考文献和附录共九页。 [匿名稿](../runs/icml_submission/icml_2027_draft.pdf) · [稿件校验值](../runs/icml_submission/icml_2027_draft.sha256)
+
+12 月 2 日，根据导师意见加入 Gemma 848 / `44448` 的八轮事后诊断。两步真值残差由 −5.01 翻到 +0.87 pp，替换跟随差仍为 −3.02 pp。第四轮保留为主终点。诊断写入正文和附录 G，新稿正文五页、全文九页，新增数值与逐题汇总匹配。更新的匿名 ZIP 已从两个空目录完成 CPU 重建。 [诊断结果](COVERAGE_RECHECK_RESULTS.md#gemma-848-八轮事后诊断) · [英文匿名稿](../runs/icml_submission/icml_2027_draft.pdf) · [复现说明](REPRODUCIBILITY.md#icml-submission-staging)

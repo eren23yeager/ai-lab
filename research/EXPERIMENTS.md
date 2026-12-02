@@ -275,3 +275,14 @@ tmux -L ai_lab_terminal new-session -d -s icml-supplement-verification \
 20:17，全部 16 个四轮配置通过审计。只依据四轮已见题准确率，选择 Gemma 1143 / `44743` 双臂延长至八轮，宽臂为 90.12%。两臂于 20:27、20:37 依次通过审计，分别完成 4,320 次更新，四轮与八轮的测试题和干预题对一致。两套训练在第一、第四轮的原评估和条件修正逐题一致，第四轮五种干预的预测也完全一致。18 个成功运行在 trainer 内累计计时 1.827 GPU 小时，另有保留的启动失败和中断日志。训练控制器退出码为 0，最终再次通过完整输入指纹检查。 [结果](COVERAGE_RECHECK_RESULTS.md#icml-2027-的跨检查点与新保留输入复核)
 
 20:38，CPU 复现作业退出为 0，历史 14 份汇总、标注策略、主图 PNG 和新增复核 JSON 从新解包目录重建并逐字节通过。`icml_2027_supplement.zip` 含 203 项，大小为 4,101,588 字节，压缩数据及 SHA-256 检查通过。 [复现与校验](REPRODUCIBILITY.md#icml-submission-staging)
+
+### Gemma 848 八轮事后诊断
+
+2026-12-02 11:25（北京时间），根据四轮结果另行登记诊断。启动前保存设计和启动命令的 SHA-256。Gemma 848 / `44448` 从冻结检查点复跑八轮，窄臂用 GPU 0、宽臂用原 GPU 1。使用 Python 3.12.3、PyTorch 2.12.0+cu130、Transformers 5.10.2、NumPy 2.4.6。`ai_lab_terminal` socket 的 `gemma-848-extension` 会话通过 `sh runs/icml_replication/12_4_gemma_848_launch.sh` 调用阶段 12 的 `train_width`，传入对应宽度和 `epochs=8`。每臂生成原配对目录下独立的 `width_<6_or_12>_epochs_8.{json,log,exit}`。控制器日志和状态为 `12_4_gemma_848_controller.{log,exit}`。主阶段的选择文件和结果 JSON 保留。 [诊断设计](PILOT_DESIGNS.md#gemma-848-八轮事后诊断)
+
+11:36 控制器退出为 0，两臂各完成 4,320 次更新，训练器累计计时 1,243.550 秒（0.345 GPU 小时）。训练输入及设计指纹和主阶段两份 JSON 的 SHA-256 再次匹配。同一对的第一、第四轮标准评估和修正结果逐题一致，第四轮五种状态替换预测全部一致。CPU 汇总可从项目根目录使用以下命令生成。输出路径为 `runs/icml_replication/12_4_gemma_848_results.json`。 [诊断结果](COVERAGE_RECHECK_RESULTS.md#gemma-848-八轮事后诊断)
+
+```sh
+CUDA_VISIBLE_DEVICES='' OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
+  runs/icml_submission/.venv_cpu/bin/python -B experiments/12_4_summarize_gemma_848.py
+```

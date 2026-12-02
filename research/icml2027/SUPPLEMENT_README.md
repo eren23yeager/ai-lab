@@ -15,7 +15,7 @@ CUDA_VISIBLE_DEVICES='' OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
   .venv/bin/python -B experiments/13_3_rebuild_icml_replication.py
 ```
 
-The first rebuild checks the archive manifest, regenerates fourteen historical JSON and CSV outputs and the allocation policy, and redraws Figure 1 using `9_4_figure_1.csv`. The second regenerates the ordered training rows, test rows, and donor pairs for the new list replications, checks their budgets and evaluation records, and recomputes the fit-based extension selection and all eight paired primary contrasts. The second rebuild verifies the result against `runs/icml_replication/12_3_results.json`. The Qwen tokenizer is included under its upstream license for the historical CPU preflight. The CPU rebuild requires no checkpoint weights.
+The first rebuild checks the archive manifest, regenerates fourteen historical JSON and CSV outputs and the allocation policy, and redraws Figure 1 using `9_4_figure_1.csv`. The second regenerates the ordered training rows, test rows, and donor pairs for the new list replications, checks their budgets and evaluation records, and recomputes the fit-based extension selection and all eight paired primary contrasts. It verifies the results against `runs/icml_replication/12_3_results.json` and independently checks the post hoc Gemma 848 extension against `12_4_gemma_848_results.json`. The Qwen tokenizer is included under its upstream license for the historical CPU preflight. The CPU rebuild requires no checkpoint weights.
 
 | Evidence | Saved outputs |
 |---|---|
@@ -24,6 +24,7 @@ The first rebuild checks the archive manifest, regenerates fourteen historical J
 | Exact terminal exposures and state substitutions | `runs/terminal_mechanism/9_1_*`, `runs/terminal_mechanism/9_3_terminal_intervention.json` |
 | Independent string validation and equal-budget extension | `runs/string_validation/9_6_string_validation.json`, `runs/string_extension/10_2_string_extension.json` |
 | Cross-checkpoint and new held-out-input replications | `runs/icml_replication/12_2_manifest.json`, `12_3_extension_selection.json`, `12_3_results.json`, and the named per-configuration directories |
+| Post hoc Gemma 848 extension | `runs/icml_replication/12_4_gemma_848_results.json` and the eight-epoch arms in `runs/icml_replication/gemma_848_44448/` |
 | Label allocation and order sensitivity | `runs/step_labels/7_2_summary.json`, `runs/step_labels/repeats/8_2_summary.json` |
 
 ## Regenerate model evaluations on CUDA
@@ -52,6 +53,8 @@ python -B experiments/4_1_train_string_lm.py --list-domain --seed 602 \
 ```
 
 The list uses widths `6` and `12` (`--orbits`). These widths give 72 and 144 distinct compound inputs. Both arms use 17,280 example exposures, 290,304 supervised tokens, and 540 updates per epoch. `12_2_manifest.json` names the new configurations and contains their fingerprints. Phase A pairs Gemma on the existing 602 and 848 splits with the corresponding Qwen comparisons. Phase B uses both checkpoints on split 1143. The repair contrast is the wide-minus-narrow gap with generated states minus the gap with the correct second state supplied. Each phase requires at least three of four positive contrasts and positive means for both groups, grouping by split in A and checkpoint in B. In the frozen run order, the first two pairs with a seen-check arm below 95% are eligible for a paired eight-epoch extension. Run selected extensions with `--epochs 8 --checkpoints 4`. Four epochs remains the primary comparison.
+
+The post hoc extension uses the same eight-epoch arguments with `--seed 848 --list-program-offset 3 --order-seed 44448` for both widths and the Gemma checkpoint. For this extension the narrow arm ran on reference device A and the wide arm ran on reference device B. The rebuild verifies the epoch-one and epoch-four evaluations and the epoch-four interventions against the primary runs.
 
 Two attempts in one Gemma configuration failed before fine-tuning. The repaired trainer constructs state and mask arrays on the host with explicit integer and Boolean types before transferring them to the GPU. For each list configuration's model, split, and width, we compared the tensors for every dataset to the original construction on the CPU and obtained identical values, shapes, and types. The supplement uses this repaired constructor. The original successful runs were retained.
 
