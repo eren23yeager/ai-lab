@@ -70,7 +70,17 @@ def replication_files():
              REPLICATION / "12_4_gemma_848_results.json",
              Path("experiments/12_2_audit_icml_replication.py"),
              Path("experiments/12_4_summarize_gemma_848.py"),
-             Path("experiments/13_3_rebuild_icml_replication.py")]
+             Path("experiments/13_3_rebuild_icml_replication.py"),
+             Path("experiments/14_1_analyze_icml_revision.py"),
+             Path("experiments/14_2_render_icml_revision_tables.py"),
+             Path("runs/icml_revision/14_1_revision_results.json"),
+             Path("runs/icml_revision/revision_tables.tex"),
+             Path("experiments/14_3_gemma_848_training_orbits.patch"),
+             Path("experiments/14_5_summarize_gemma_848_training_fit.py"),
+             Path("runs/icml_revision/gemma_848_fit/14_5_training_fit_results.json")]
+    training_fit = Path("runs/icml_revision/gemma_848_fit/attempt_1")
+    for width in (6, 12):
+        paths.extend(training_fit / f"width_{width}.{suffix}" for suffix in ("json", "log", "exit"))
     jobs = [(name, 4) for name in json.loads(manifest.read_text())]
     jobs.extend((name, 8) for name in json.loads(selection.read_text())["selected"])
     jobs.append(("gemma_848_44448", 8))

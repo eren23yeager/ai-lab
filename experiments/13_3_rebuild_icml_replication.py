@@ -9,6 +9,9 @@ from stage_9_2_terminal_intervention import SPLIT, fingerprint, pair_plan
 
 study = import_module("12_2_audit_icml_replication")
 gemma_848 = import_module("12_4_summarize_gemma_848")
+revision = import_module("14_1_analyze_icml_revision")
+tables = import_module("14_2_render_icml_revision_tables")
+training_fit = import_module("14_5_summarize_gemma_848_training_fit")
 
 
 def verify_design(manifest):
@@ -58,6 +61,15 @@ def main():
     followup = json.dumps(gemma_848.rebuild(), indent=2) + "\n"
     assert followup == gemma_848.OUTPUT.read_text(), "Rebuilt Gemma 848 follow-up differs from the archived results."
     print("Matched the post hoc Gemma 848 run and paired epoch contrast.")
+    revised = revision.rebuild()
+    assert (json.dumps(revised, indent=2) + "\n").encode() == tables.SUMMARY.read_bytes(), \
+        "Rebuilt post hoc diagnostics differ from the archived results."
+    fit = training_fit.rebuild()
+    assert json.dumps(fit, indent=2) + "\n" == training_fit.OUTPUT.read_text(), \
+        "Rebuilt full training-orbit fit differs from the archived results."
+    assert tables.render(revised, json.loads(expected), fit).encode() == tables.OUTPUT.read_bytes(), \
+        "Rebuilt manuscript table rows differ from the archived LaTeX."
+    print("Matched the post hoc second-state, repair-count, orbit, and full training-orbit fit audits and the LaTeX table rows.")
 
 
 if __name__ == "__main__":

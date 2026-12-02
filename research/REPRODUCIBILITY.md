@@ -81,7 +81,16 @@ Generate Figure 3 from the audited `12_3_results.json`, `12_4_gemma_848_results.
 
 ```sh
 runs/icml_submission/.venv_cpu/bin/python -B experiments/13_5_plot_convergence_extensions.py
+CUDA_VISIBLE_DEVICES='' OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
+  runs/icml_submission/.venv_cpu/bin/python -B experiments/14_1_analyze_icml_revision.py
+# The full training-fit summary uses the saved GPU evaluations.
+runs/icml_submission/.venv_cpu/bin/python -B experiments/14_5_summarize_gemma_848_training_fit.py
+runs/icml_submission/.venv_cpu/bin/python -B experiments/14_2_render_icml_revision_tables.py
 sh experiments/13_1_build_icml_pdf.sh
 ```
 
 The build verifies the official template archive in `.cache/icml2027/icml2027.zip` and uses the local TeX package search path `.cache/icml2027/texmf/tex/latex/`. On a minimal TeX Live installation, the needed `eso-pic`, `forloop`, and `caption` package trees can be extracted from the corresponding TeX Live archive packages. The draft, per-build log, and rendered page previews are in `runs/icml_submission/`.
+
+The December 2 revision adds the post hoc diagnostic JSON and generated LaTeX table rows to the anonymous supplement. The clean CPU rebuild independently regenerates both byte for byte. The PDF uses those same rows, and its primary table and five affected appendix tables match the rebuilt data. The revision archive contains 215 files. [CPU rebuild log](../runs/icml_submission/13_4_revision_verification.log) · [PDF table audit](../runs/icml_revision/14_3_pdf_audit.log)
+
+The expanded Gemma 848/44448 archive contains 224 files. The clean CPU rebuild checks the original per-example evaluations against the new reruns, reconstructs every training multiset and its ordered fingerprint, and reproduces the full training-fit summary and the LaTeX table byte for byte. The evaluation-only patch applies to the anonymous trainer included in the archive. The final PDF uses the verified table rows. [CPU rebuild](../runs/icml_submission/13_4_training_fit_verification.log) · [PDF audit](../runs/icml_revision/gemma_848_fit/14_6_pdf_audit.log)

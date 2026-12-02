@@ -1,0 +1,49 @@
+--- experiments/4_1_train_string_lm.py
++++ 4_1_train_string_lm.py
+@@ -269,6 +269,15 @@
+         valid = valid.clone()
+         valid[valid[:, -1], :2 * WIDTH] = False
+     supervised = int(valid.sum().item())
++    # Unique, actually exposed compound rows, scored separately per input multiset.
++    orbit_rows = {}
++    for row in dict.fromkeys(data[args.support]):
++        if len(row[1]) == 3:
++            orbit_rows.setdefault("".join(sorted(row[0])), []).append(row)
++    assert len(orbit_rows) == args.orbits and all(len(group) == 1296 for group in orbit_rows.values())
++    first_orbit = next(iter(orbit_rows))
++    assert orbit_rows[first_orbit] == tests["seen_training_input"]
++    training_orbit_fit = {}
+     checkpoints = {}
+     checkpoint_updates = {}
+     repairs = {}
+@@ -308,6 +317,22 @@
+             print(epoch, args.seed, args.support, args.supervision,
+                   {k: v["state_accuracy"] for k, v in checkpoints[epoch].items()},
+                   round(time.perf_counter() - start, 1), flush=True)
++        if epoch in {*args.checkpoints, args.epochs}:
++            fit_started = time.perf_counter()
++            training_orbit_fit[epoch] = {}
++            for orbit, group in orbit_rows.items():
++                if orbit == first_orbit:
++                    values = checkpoints[epoch]["seen_training_input"]
++                else:
++                    formatted = format_rows(group, tok, character_inputs=True)
++                    fit_data = as_tensor(formatted, tok.pad_token_id, length, device)
++                    values = evaluate(model, tokens, fit_data, tok.pad_token_id)
++                training_orbit_fit[epoch][orbit] = {
++                    "ordered_rows_sha256": fingerprint(group),
++                    "correct_final": values["correct_final"],
++                }
++            print("training orbit fit", epoch, len(orbit_rows), round(time.perf_counter() - fit_started, 3),
++                  flush=True)
+     result = {
+         "dataset": metadata, "model": args.model, "support": args.support,
+         "supervision": args.supervision, "epochs": args.epochs, "updates": updates,
+@@ -321,6 +346,7 @@
+         "gpu_uuid": str(torch.cuda.get_device_properties(device).uuid),
+         "list_program_offset": args.list_program_offset,
+         "elapsed_s": round(time.perf_counter() - start, 3), "metrics": checkpoints,
++        "training_orbit_fit": training_orbit_fit,
+     }
+     if repairs:
+         result["state_repairs"] = repairs

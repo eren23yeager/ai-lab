@@ -2,24 +2,17 @@ Both replication blocks met their directional criteria. Gemma's mean $R$ was 6.6
 
 \begin{table*}[t]
 \centering
-\caption{Prespecified list replications at epoch four, with the selected epoch-eight pair shown separately. All differences are wide minus narrow, in percentage points. Second state is the accuracy of the generated second state. Natural, repair 2, and both use the same final decoding protocol. Intervals for $R$ resample test programs conditional on each fitted pair.}
+\caption{Prespecified list replications at epoch four, with the fit-selected epoch-eight pair shown separately. All accuracy gaps are wide minus narrow, in percentage points. The second-state columns use either the model's own first state or the true first state $s_1$ (post hoc, eight primary pairs). Natural, repair 2, and both use matched final decoding. Intervals for the prespecified repair contrast $R$ resample programs within each fitted pair.}
 \label{tab:replication}
 \small
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{lllrrrrr}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lllrrrrrr}
 \toprule
-Split & Checkpoint & Order & Second state & Natural & Repair 2 & Both & $R$ (95\% interval)\\
+ & & & \multicolumn{2}{c}{Second-state gap} & \multicolumn{3}{c}{Final accuracy gap} & \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-8}
+Split & Checkpoint & Order & Natural & Given $s_1$ & Natural & Repair 2 & Both & $R$ (95\% interval)\\
 \midrule
-602 & Gemma & 44202 & 10.15 & 11.35 & 3.99 & 3.99 & 7.35 [5.57, 9.25]\\
-602 & Gemma & 54202 & 8.24 & 7.39 & 1.52 & 1.52 & 5.87 [4.21, 7.72]\\
-848 & Gemma & 44448 & 4.41 & $-1.94$ & $-4.99$ & $-5.01$ & 3.05 [1.79, 4.46]\\
-848 & Gemma & 54448 & 9.29 & 8.03 & 1.47 & 1.47 & 6.56 [4.37, 9.07]\\
-1143 & Qwen & 44743 & 1.10 & 3.17 & 2.46 & 2.46 & 0.71 [0.24, 1.32]\\
-1143 & Qwen & 54743 & 1.00 & 2.98 & 2.27 & 2.27 & 0.71 [0.15, 1.41]\\
-1143 & Gemma & 44743 & 1.69 & $-2.05$ & $-3.56$ & $-3.56$ & 1.51 [$-0.32$, 3.47]\\
-1143 & Gemma & 54743 & 7.96 & 8.50 & 2.08 & 2.08 & 6.42 [3.84, 9.28]\\
-\midrule
-1143 & Gemma (8 epochs) & 44743 & 4.81 & 4.89 & 1.54 & 1.54 & 3.35 [2.30, 4.52]\\
+\RevisionMainRows
 \bottomrule
 \end{tabular}
 \end{table*}

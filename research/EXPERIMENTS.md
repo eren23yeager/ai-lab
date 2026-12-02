@@ -286,3 +286,32 @@ tmux -L ai_lab_terminal new-session -d -s icml-supplement-verification \
 CUDA_VISIBLE_DEVICES='' OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
   runs/icml_submission/.venv_cpu/bin/python -B experiments/12_4_summarize_gemma_848.py
 ```
+
+### 模拟审稿后的 CPU 修订复算
+
+2026-12-02（北京时间），用本地 Python 3.12.3 和 NumPy 2.4.6 复算 16 臂第四轮逐题记录，并核查 Gemma 848/44448 两臂八轮存档中的第 4、8 轮评价。预设主终点为原四轮修正对比 $R$。新增的算子分层、固定题集和多重集剔除均为事后分析。数据生成种子为 602、848、1143，程序偏移分别为 0、3、0。复用 10,000 次程序级配对抽样，种子为 85200 加划分种子。每次抽样的分母为该次抽样实际保留的题数。
+
+```sh
+sha256sum -c runs/icml_revision/14_1_inputs.sha256
+CUDA_VISIBLE_DEVICES='' OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
+  runs/icml_submission/.venv_cpu/bin/python -B experiments/14_1_analyze_icml_revision.py
+runs/icml_submission/.venv_cpu/bin/python -B experiments/14_2_render_icml_revision_tables.py
+```
+
+本轮输入清单覆盖冻结 manifest、主结果汇总、16 份四轮 JSON 与两份 Gemma 848 八轮 JSON。脚本验证训练和测试行指纹、固定未见题行顺序、各分层净胜数加和与逐题修正净救回恒等式。602、848、1143 的固定未见题数分别为 4,314、5,164、4,375。修订汇总内记录各划分固定未见有序题行的 SHA-256 以及 Gemma 已见检查的有序题行 SHA-256。 [输入清单](../runs/icml_revision/14_1_inputs.sha256) · [结果](COVERAGE_RECHECK_RESULTS.md#模拟审稿后的第二步逐题复算) · [表格 LaTeX](../runs/icml_revision/revision_tables.tex)
+
+Gemma 初始检查点存在。项目运行目录只有评价、日志和退出码，训练脚本没有保存模型权重。若获作者授权，全轨道拟合需在同配方双臂复跑时于第 4、8 轮提取评价。每轮两臂合计新增 20,736 条已见题末答生成，两轮共 41,472 条。原双臂复跑用约 0.35 GPU 小时，两卡并行墙钟约 11 分钟，额外评价耗时未实测。本轮未发起训练。
+
+### Gemma 848 全训练多重集的 GPU 复跑
+
+2026-12-02 23:12（北京时间），经作者批准，在原设备上启动 `gemma-848-training-fit`。使用原 CUDA 环境、Gemma 起始检查点、划分 848 偏移 3 和乱序种子 44448。复用冻结训练器，在运行副本上应用 `14_3_gemma_848_training_orbits.patch`，只在第 4、8 轮额外评分。每个多重集使用相同的自由轨迹生成、批大小和 padding。原检查的 1,296 题分组直接使用同轮原评估结果。两臂共享轨道比较用相同的题行顺序。 [复跑设计](PILOT_DESIGNS.md#gemma-848-全训练多重集拟合核查)
+
+```sh
+sh experiments/14_4_run_gemma_848_training_fit.sh \
+  /home/zihan/projects/gl_research/arxiv_innovation/.venv/bin/python \
+  runs/icml_revision/gemma_848_fit/attempt_1
+```
+
+上面是启动时的命令。重新复跑需向它传入新的输出目录。原冻结清单与主结果哈希在启动时全部通过。运行目录 `inputs.sha256` 记录原始及补丁后的训练器、评估补丁与对应历史八轮 JSON 指纹。控制器与两臂分别保存日志和退出码。 [启动日志](../runs/icml_revision/gemma_848_fit/controller.log) · [输入指纹](../runs/icml_revision/gemma_848_fit/attempt_1/inputs.sha256)
+
+23:24 前两臂完成，退出码均为 0。实测计时合计 1,328.305 秒（0.369 GPU 小时），其中新增拟合评估约 85.3 GPU 秒。审核使用存档逐字段复现原一、四、八轮评估，包含原训练抽查和保留题、逐步修正、替换预测。汇总验证了共享轨道跨臂题行一致、全部新增逐题结果的长度及有序行指纹。冻结主结果和原八轮输入 SHA-256 校验全部通过。 [两臂逐题与退出状态](../runs/icml_revision/gemma_848_fit/attempt_1/) · [拟合汇总](../runs/icml_revision/gemma_848_fit/14_5_training_fit_results.json)

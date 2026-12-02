@@ -8,6 +8,7 @@
 \usetikzlibrary{fit,backgrounds}
 \usepackage{hyperref}
 \usepackage{icml2027}
+\input{revision_tables.tex}
 
 \icmltitlerunning{Where Input Coverage Helps Compositional Execution}
 
@@ -25,7 +26,7 @@
 \printAffiliationsAndNotice{}
 
 \begin{abstract}
-At fixed fine-tuning exposure, does broader training input coverage help a compositional executor produce correct intermediate states, use states it is given, or both? We compare paired fine-tunes on three-step list and string programs, replacing repeated composite examples with distinct inputs while holding training programs, total exposure, and test examples fixed. Across eight prespecified four-epoch list comparisons spanning Qwen3-0.6B Base and Gemma 3 1B IT, wider coverage improved second-state accuracy in all eight and natural-prefill final accuracy in six, while supplying the correct second state helped the narrow arm more in all eight, including the two in which it already led in final accuracy. With both states supplied in one Qwen list pair, transitions absent from both fine-tuning sets accounted for 4.85 of the remaining 5.56 percentage points, limiting what direct recall of exact fine-tuning transitions can explain. The gap in following a substituted state varied across checkpoints and training orders and reversed sign after matched eight-epoch extensions in one list pair and one string pair. Broader coverage improved intermediate-state generation consistently in these comparisons, while downstream state following depended on training duration and order, and repair-guided step-label allocation yielded mixed results against quota-matched random allocation.
+We study where broader fine-tuning input coverage improves execution of three-step list and string programs. Our paired fine-tunes replace repeated composite examples with distinct inputs while holding training programs, exposure, and test examples fixed. Across eight prespecified four-epoch list pairs spanning Qwen3-0.6B Base and Gemma 3 1B IT, supplying the correct second state improved final accuracy more in the narrow arm in all eight pairs. In a post hoc comparison that supplied the same correct first state to both arms, the wide arm generated the correct second state 1.05--9.19 percentage points more often across pairs. The advantage was 1.42--11.13 points on examples whose exact second transition was absent from both fine-tuning sets, with gains concentrated on different operations across pairs. Third-step accuracy could favor the narrow arm. In a post hoc Gemma 848 analysis, the wide arm made 298 slicing errors with both correct states supplied at epoch four and zero at epoch eight. On the same fixed substitution pairs, the wide arm still trailed by 3.02 points at epoch eight. The results distinguish the coverage benefit for generating intermediate states from the training-sensitive behavior of models given those states.
 \end{abstract}
 
 \section{Introduction}
@@ -137,12 +138,12 @@ Let $s_1,s_2,s_3$ be the true states and $\hat s_1,\hat s_2$ the model-generated
     R = G_{\mathrm{natural}}-G_{\mathrm{repair\,2}}.
     \label{eq:repair}
 \end{equation}
-Equivalently, $R$ is the narrow arm's gain from receiving the true second state minus the wide arm's gain. Supplying $s_2$ can bypass upstream errors and can create a prefix inconsistent with the generated first state. We report natural second-state accuracy separately and define $R_{\mathrm{unseen}}$ as the same contrast on the subset where both arms generate the correct first state and neither fine-tuning set contains the exact second-step operation and its argument. Subset membership can vary across pairs and checkpoints because it depends on their predictions. We use 95\% paired percentile intervals from 10,000 test-program resamples, conditional on the fitted models and sampled inputs. We report training orders separately.
+Equivalently, $R$ is the narrow arm's gain from receiving the true second state minus the wide arm's gain. Supplying $s_2$ can bypass upstream errors and can create a prefix inconsistent with the generated first state. We report natural second-state accuracy and, in a post hoc analysis, exact second-state accuracy after supplying the same $s_1$ to both arms. That analysis uses all held-out examples and a fixed subset defined only by the absence of $(o_2,s_1)$ from both fine-tuning sets. We also define $R_{\mathrm{unseen}}$ as the same contrast on the subset where both arms generate the correct first state and neither fine-tuning set contains the exact second-step operation and its argument. Subset membership can vary across pairs and checkpoints because it depends on their predictions. We use 95\% paired percentile intervals from 10,000 test-program resamples, conditional on the fitted models and sampled inputs. We report training orders separately.
 
 \paragraph{Prespecified list replications and fit-based extensions.}
 Beyond the four original Qwen list splits, we prespecified two replication blocks totaling eight four-epoch pairs. First, we run Gemma on splits 602 and 848 with two shared orders per split. The original runs showed a large repair effect on 602 and a large residual on 848. Second, we evaluate Qwen and Gemma on split 1143 with two shared orders per checkpoint. We chose the first seed from 1101 whose holdout is disjoint from the study's six earlier list holdouts. Split 1143 contains 72 held-out inputs and 82 test programs, yielding 5,904 examples. Of its held-out inputs, 48 appeared in earlier compound training sets, and all 82 program templates appeared in earlier test sets. Each run starts from its original checkpoint. Split 1143's held-out inputs are absent from its own fine-tuning prompts.
 
-Each block requires at least three of four pairs with $R>0$ and a positive mean in each group. Groups are splits in the cross-checkpoint block and checkpoints in the held-out-input block. To examine training progress, we prespecified an eight-epoch extension for both arms of up to two pairs whose accuracy at epoch four falls below 95\% in either arm on a 1,296-example seen-program, seen-input check. Selection follows the frozen run order and uses only the seen check. Epoch four remains the primary comparison.
+Each block requires at least three of four pairs with $R>0$ and a positive mean in each group. Groups are splits in the cross-checkpoint block and checkpoints in the held-out-input block. To examine training progress, we prespecified an eight-epoch extension for both arms of up to two pairs whose accuracy at epoch four falls below 95\% in either arm on a seen-program, seen-input check crossing 108 training programs with 12 permutations of one shared training multiset. Selection follows the frozen run order and uses only the seen check. Epoch four remains the primary comparison.
 
 \section{Input coverage and intermediate-state repair}
 \label{sec:repair}
@@ -167,7 +168,12 @@ After the initial experiments, we fixed two additional shared orders on each of 
 
 \input{replication.tex}
 
-In all eight four-epoch pairs, the wide arm generated more accurate second states and supplying $s_2$ helped the narrow arm more (Table~\ref{tab:replication}). The natural-prefill gap favored the wide arm in six pairs. In the other two, Gemma 848/44448 and 1143/44743, the wide arm trailed by 1.94 and 2.05 points, respectively, and repair increased the narrow arm's lead. The second-state gap and $R_{\mathrm{unseen}}$ were also positive in all eight conditional subsets (Table~\ref{tab:replication_diagnostic}).
+In all eight four-epoch pairs, the wide arm generated more accurate second states and supplying $s_2$ helped the narrow arm more (Table~\ref{tab:replication}). The natural-prefill gap favored the wide arm in six pairs. In the other two, Gemma 848/44448 and 1143/44743, the wide arm trailed by 1.94 and 2.05 points, respectively, and repair increased the narrow arm's lead. The second-state gap and $R_{\mathrm{unseen}}$ were also positive in all eight subsets restricted to examples with a correct first prediction in both arms (Table~\ref{tab:replication_diagnostic}).
+
+\paragraph{Second-state generation from a common first state (post hoc).}
+After supplying the same $s_1$ to both arms, the wide arm led by 1.05--9.19 points on the full held-out sets and by 1.42--11.13 points on the fixed subset with unseen exact second transitions. The fixed-subset program-resampling intervals were above zero in all eight pairs. On the full set, one interval included zero (Gemma 1143/44743). Sort gave the largest net gain in six pairs, including both Qwen pairs on 1143. Keeping even or odd entries gave the largest gain in the two Gemma pairs on that split. For Gemma 1143, keeping negative entries changed from 83 net losses to 19 net wins across orders. On the fixed subset, removing any one of the six held-out multisets left a positive gap in all 48 comparisons, though individual multisets could favor the narrow arm. Appendix~\ref{app:revision} reports absolute accuracies and all strata.
+
+The advantage in second-state generation can coexist with fewer opportunities for repair. In Gemma 602/44202, the narrow arm made 759 natural second-state errors and recovered 565 final answers after repair, while the wide arm made 116 such errors and recovered 99. Neither arm lost a previously correct final answer in that pair. The 466 extra recoveries over 6,336 examples yield $R=7.35$ points. Table~\ref{tab:repair_counts} gives the counts for all pairs.
 
 With $s_2$ supplied, additionally correcting $s_1$ changed the wide-minus-narrow final accuracy gap by at most 0.02 points across the eight four-epoch pairs and the eight-epoch extension. This is consistent with the step-local structure of the symbolic program, where the terminal operation $p_3$ computes $s_3=p_3(s_2)$. An aggregate gap comparison leaves open how much each arm changes its predictions when $s_1$ is also supplied.
 
@@ -229,7 +235,7 @@ Three matched extensions track the residual and the substitution-following gap o
 
 \begin{itemize}
     \item \textbf{Gemma list 1143/44743, prespecified fit-based extension.} At epoch four, the wide arm scored 90.12\% on the seen check versus 99.15\% for the narrow arm. By epoch eight, their seen-check scores were 99.31\% and 99.54\%, respectively. The both-states gap changed from $-3.56$ to $+1.54$ points, and the substitution-following gap changed from $-7.11$ to $+5.53$ points.
-    \item \textbf{Gemma list 848/44448, post hoc slicing diagnostic.} Both arms cleared the 95\% seen-check threshold at epoch four (97.07\% wide and 99.69\% narrow). The both-states gap was $-5.01$ points, compared with $+1.47$ under order 54448. Taking or dropping the first two elements accounted for 298 of the wide arm's 328 excess held-out errors with both states supplied and 31 of its 38 seen-check errors. At epoch eight, both arms reached 100\% on the seen check, and the wide arm made zero errors on those two slicing operations with both states supplied. The both-states gap rose by 5.88 points to $+0.87$ (95\% paired-program interval for the change $[3.77,8.24]$). On the stratum absent from both fine-tuning sets, the gap changed from $-7.61$ to $+1.53$ points. On the 894 fixed donor pairs, the substitution-following gap moved from $-7.61$ to $-3.02$ points (Appendix~\ref{app:gemma_848}).
+    \item \textbf{Gemma list 848/44448, post hoc slicing diagnostic.} Both arms cleared the 95\% threshold at epoch four on the single shared multiset used for the fit check (97.07\% wide and 99.69\% narrow). The both-states gap was $-5.01$ points, compared with $+1.47$ under order 54448. Slicing accounted for 298 of the wide arm's 328 excess held-out errors with both states supplied and 31 of its 38 seen-check errors. At epoch eight, both arms reached 100\% on that multiset and the wide arm made zero held-out slicing errors. The both-states gap rose by 5.88 points to $+0.87$ (95\% paired-program interval for the change $[3.77,8.24]$). On the stratum absent from both fine-tuning sets, the gap changed from $-7.61$ to $+1.53$ points. On the 894 fixed donor pairs, the substitution-following gap moved from $-7.61$ to $-3.02$ points (Appendix~\ref{app:gemma_848}).
     \item \textbf{Qwen string 1017/54617, low narrow-arm fit at epoch four.} The $+25.26$-point substitution-following gap coincided with 78.79\% seen-check accuracy for the narrow arm and 98.67\% for the wide arm. The narrow arm omitted the suffix on 86 of 202 substitution cases requiring one. By epoch six, both arms reached 100\% on the seen check, and the narrow arm correctly appended the suffix on all 202 cases. At epochs six and eight, the following gaps were $-0.52$ and $-1.03$ points. The four-to-eight-epoch decrease was 26.29 points ($[14.50,38.58]$), and the epoch-eight gap had an interval of $[-10.54,5.50]$. The both-states gap fell from $+24.53$ at epoch four to $+3.75$ at epochs six and eight. At epoch eight, \emph{sort\_chars} accounted for 59 of 72 net wins on the full held-out set.
 \end{itemize}
 
@@ -237,34 +243,7 @@ The slicing and suffix errors disappeared in their respective extensions as seen
 
 \section{Implications for step-label allocation}
 \label{sec:allocation}
-Supplying the correct second state often recovers final answers at test time. Can those repair gains guide the allocation of a fixed budget of intermediate training labels?
-
-On development splits 601 and 602, we use first-epoch narrow-coverage models to measure state-repair gains by middle operation. We freeze the resulting allocation before training on splits 714 and 719. Each learner receives the final answer and one intermediate label per composite example, queried separately. We compare four policies that label the first state, label the second state, assign labels within middle-operation groups using repair gains (\emph{Guided}), or shuffle Guided's assignments across all examples (\emph{Random}). The mixed policies each assign 1,894 first-state and 5,882 second-state labels per split before repetitions. All downstream runs use 2,160 updates and 787,968 supervised tokens over four epochs. The development probe is separate from that budget (Appendix~\ref{app:allocation}).
-
-On the 12,816 development examples, repairing the first state gained 1.76 points in final accuracy, and repairing the second gained 6.14. We normalize the nonnegative gains separately within each middle-operation group. That preserves differences among operations in the Guided policy. Matching the overall position counts in Random controls for Guided's preference for the second state. The comparison tests whether targeting examples using the probe adds value beyond choosing the same number of labels at each step.
-
-Always labeling the second step improved final accuracy over always labeling the first by 2.40 and 0.24 points on splits 714 and 719, respectively. Guided's advantage over Random varied with the shared training order and random assignment (Table~\ref{tab:label_allocation}). On 719, Guided led by 3.57 and 2.90 points under order $T_0$ and trailed by 2.64 and 2.08 points under $T_1$. On 714, changing only the random assignment under $T_1$ shifted the Guided-minus-Random gap from $-2.79$ to $+1.11$ points.
-
-The two reversals arise from different comparisons. On 719, keeping Guided's labels fixed and changing the order lowered its final accuracy from 44.05\% to 37.74\%. On 714 under $T_1$, Guided's accuracy is the same in both comparisons. Random's accuracy fell from 43.41\% to 39.52\% when its labels were reassigned. The table reuses the Guided run across the two assignments at each order. Its cells show sensitivity to these perturbations within each split.
-
-Under the original order and assignment, the 95\% paired-program intervals for Guided minus Random were $[0.85,6.42]$ points on 719 and $[-3.82,0.91]$ on 714. These intervals characterize test-program variation for the original fits. The order and assignment comparisons address variation from changing the training conditions.
-
-\begin{table}[t]
-\centering
-\small
-\caption{Guided minus quota-matched Random final accuracy in percentage points after four epochs. $T$ indexes the shared training order, and $A$ indexes the random assignment. Guided assignments stay fixed within each split. All runs match updates and supervised tokens.}
-\label{tab:label_allocation}
-\begin{tabular}{lrrrr}
-\toprule
-Split & $(T_0,A_0)$ & $(T_0,A_1)$ & $(T_1,A_0)$ & $(T_1,A_1)$\\
-\midrule
-714 & $-1.46$ & $-1.00$ & $-2.79$ & $+1.11$\\
-719 & $+3.57$ & $+2.90$ & $-2.64$ & $-2.08$\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-A test-time repair bypasses errors already made by a fixed executor. Training-time labels change the executor before it sees the test problem. The observed sign changes show that repair gain is an unreliable proxy for the training value of a step label under the tested policies.
+We test whether development-set repair gains guide which intermediate state to label under a fixed budget. The development models score repairs on full traces by middle operation. Downstream models on splits 714 and 719 use separate queries for one intermediate state and the final answer. We compare the resulting \emph{Guided} allocation with a quota-matched shuffle (\emph{Random}) and with always labeling the first or second state. The second-state policy led the first by 2.40 and 0.24 points on the two splits. Guided beat Random by 3.57 points in the original split 719 comparison. Changing the training order reversed that advantage, and on split 714 changing the random assignment also reversed the ranking under the alternative order. Repair gains therefore gave mixed results as a guide to sparse labeling under this query interface (Appendix~\ref{app:allocation}).
 
 \section{Related work}
 \label{sec:related}
@@ -288,12 +267,12 @@ Those methods motivate a distinction between evaluating a solution and choosing 
 \paragraph{State generation and use.}
 At fixed exposure, broader coverage improved natural second-state accuracy and yielded positive $R$ in all eight prespecified four-epoch list replications and all four string-validation pairs. In the list replications, $R_{\mathrm{unseen}}$ was also positive when both arms generated the correct first state and neither had seen the exact second transition in fine-tuning. These results locate the most consistent coverage benefit upstream. The final-step results depend more on the fitted models and the evaluation condition. In the extensions, slicing and suffix errors disappeared as seen-check performance improved. Residual gaps with both states supplied could persist even then, and the following gap on the matched substitution pairs could have a different sign. The two evaluations respectively measure performance on valid prefixes and how the executor responds when an edited prefix conflicts with the original problem.
 
-The sign of $R$ describes which arm benefits more from repair. It can remain positive when the wide arm loses on unedited prefixes, as it did in two four-epoch Gemma pairs. Because supplying $s_2$ can also bypass errors in $s_1$, $R$ alone does not isolate second-step computation. Natural second-state accuracy and the conditional analysis provide additional evidence on that step. The subset conditions on both models' first-state outputs, so its membership can change with checkpoint and training order. Its consistency is evidence within those subsets rather than an estimate for a common population of examples.
+The sign of $R$ describes which arm benefits more from repair. It can remain positive when the wide arm loses on unedited prefixes, as it did in two four-epoch Gemma pairs. Because supplying $s_2$ can also bypass errors in $s_1$, $R$ alone does not isolate second-step computation. Supplying the same correct first state tests second-step generation on a common set of examples. The post hoc results support a benefit at this step under the tested exposure policy. The operator breakdown and differences between training orders limit claims about which operation benefits.
 
 \paragraph{Coverage and repetition frequency.}
 The matched budget replaces a second exposure to each narrow-arm composite row with a new example. It therefore varies both the input support and each row's repetition frequency. Extending training preserves this exposure ratio within a pair. The changes with duration show that some four-epoch gaps are sensitive to additional updates. They leave the separate effects of support and repetition unresolved.
 
-The arm with the lower four-epoch seen-check accuracy varied across pairs. Furthermore, both Gemma 848/44448 arms cleared the prespecified threshold even though one still had concentrated slicing errors. An aggregate fit check can therefore miss a local weakness that matters to the held-out comparison. At the reported eight-epoch checkpoints, the second-state gaps and $R$ remained positive. For the terminal task, the residuals measured with both states supplied were concentrated on scans or sorting in two pairs. Operator-level counts help distinguish a broad change in performance from the disappearance of a particular error mode.
+The arm with the lower four-epoch seen-check accuracy varied across pairs. Both Gemma 848/44448 arms cleared the threshold on one shared training multiset while the wide arm still made concentrated slicing errors. The full training-support audit found three wide orbits below 95\% at epoch four, even though the shared and wide-only aggregates each exceeded 95\% (Appendix~\ref{app:gemma_848}). At the reported eight-epoch checkpoints, the second-state gaps and $R$ remained positive. For the terminal task, the residuals measured with both states supplied were concentrated on scans or sorting in two pairs. Operator-level counts help distinguish a broad change in performance from the disappearance of a particular error mode.
 
 \paragraph{Limits of the evaluation.}
 The experiments cover three-step programs on finite list and string domains. Natural-language reasoning permits open vocabularies, variable trace lengths, and latent subgoals. The exact exposure audit covers fine-tuning rows, and upstream training exposure is unobserved for both checkpoints. The substitution and input controls use donor pairs matched on program, input multiset, and state and answer lengths. Their results describe the behavior of the fitted executor under those prefix interventions. Program-resampling intervals reflect test-program variability conditional on each fitted pair. The reported order comparisons check sensitivity at the selected orders.
@@ -396,7 +375,7 @@ Split & Order & Natural & Repair 2 & Both & Reduction (95\% CI)\\
 \end{table}
 
 \section{Replication diagnostics}
-The three list holdouts used in the replications contain 6,336, 6,552, and 5,904 examples for splits 602, 848, and 1143. The subgroup in Table~\ref{tab:replication_diagnostic} contains only rows where both models generate the correct first state and neither fine-tune contains the exact second transition. Because it conditions on both models' outputs, its size can vary across orders and checkpoints. The training fit check uses 1,296 rows shared by the two arms.
+The three list holdouts used in the replications contain 6,336, 6,552, and 5,904 examples for splits 602, 848, and 1143. The subgroup in Table~\ref{tab:replication_diagnostic} contains only rows where both models generate the correct first state and neither fine-tune contains the exact second transition. Because it conditions on both models' outputs, its size can vary across orders and checkpoints. The training fit check uses 1,296 rows shared by the two arms, crossing 108 training programs with 12 permutations of one multiset.
 
 \begin{table*}[t]
 \centering
@@ -501,10 +480,141 @@ Split & Order & Second state & Natural & Repair 2 & Both states & Following (95\
 \label{app:allocation}
 The probe uses first-epoch narrow-coverage models in splits 601 and 602. In a group indexed by middle operation, we divide the positive part of each first- or second-state repair gain by the sum of both positive gains. A zero sum assigns equal probability. The derived quotas are fixed before fitting the downstream models. The two mixed policies allocate 1,894 first-state labels and 5,882 second-state labels per split before training repetitions. Each configuration uses 2,160 updates and 787,968 supervised tokens. The comparison policies keep both final and intermediate token budgets fixed, with one queried intermediate block and one separate final-answer query per compound example. The development probe uses complete states and additional inference, while the budget match concerns the downstream training runs. Reproduction outputs include the policy fingerprint and accuracy by split, checkpoint, order and label assignment.
 
+On 12,816 development examples, repairing the first state gained 1.76 points in final accuracy and repairing the second gained 6.14. The quota-matched comparison isolates the effect of assigning labels to examples within that fixed position budget. On 719, keeping Guided's labels fixed and changing the order lowered its final accuracy from 44.05\% to 37.74\%. On 714 under $T_1$, changing Random's labels lowered its accuracy from 43.41\% to 39.52\%, with the same Guided fit in both comparisons. Under the original order and assignment, paired-program intervals for Guided minus Random were $[-3.82,0.91]$ points on 714 and $[0.85,6.42]$ on 719.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Guided minus quota-matched Random final accuracy in percentage points after four epochs. $T$ indexes the shared training order, and $A$ indexes the random assignment. Guided assignments stay fixed within each split. All runs match updates and supervised tokens.}
+\label{tab:label_allocation}
+\begin{tabular}{lrrrr}
+\toprule
+Split & $(T_0,A_0)$ & $(T_0,A_1)$ & $(T_1,A_0)$ & $(T_1,A_1)$\\
+\midrule
+714 & $-1.46$ & $-1.00$ & $-2.79$ & $+1.11$\\
+719 & $+3.57$ & $+2.90$ & $-2.64$ & $-2.08$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \section{Gemma 848 training-duration diagnostic}
 \label{app:gemma_848}
 At four epochs on order 44448, seen-check accuracy was 99.69\% for the narrow arm and 97.07\% for the wide arm. Both cleared the 95\% extension threshold. With both states supplied under orders 44448 and 54448, narrow accuracy was 96.14\% and 95.86\%, while wide accuracy was 91.13\% and 97.33\%. Taking or dropping the first two elements accounted for 298 of the wide arm's 328 excess errors under 44448 with both states supplied and for 31 of its 38 seen-check errors.
 
 The eight-epoch reruns of 44448 reproduced the earlier evaluations and substitution predictions. Both-state accuracy reached 96.29\% and 97.16\%, with zero wide-arm slicing errors. From epochs four to eight, the full held-out wide-minus-narrow gap with both true states supplied increased by 5.88 points, from $-5.01$ to $+0.87$ (paired-program 95\% interval for the change $[3.77,8.24]$). Among 3,389 examples whose exact terminal transition was absent from both fine-tunes, the corresponding gap moved from $-7.61$ to $+1.53$ points. On 894 fixed donor pairs, the substitution-following gap moved from $-7.61$ to $-3.02$ points. Order 54448 was evaluated at four epochs.
+
+Table~\ref{tab:gemma_operator_fit} compares final-answer errors under two evaluation conditions. The saved training check pairs all 108 training programs with the 12 permutations of $(-3,-3,-1,1)$, with 18 programs per terminal operator. This covers one of six shared composite-input orbits. The saved predictions also cover the held-out set with correct states supplied. At epoch four, the wide arm got 196/216 and 205/216 seen-check answers right on programs ending in Take and Drop, respectively. At epoch eight, both arms got all 1,296 seen-check answers right. A separate rerun of both arms reproduced the original seen, held-out, repair, and substitution evaluations row by row. It also measured free-generation final accuracy over all distinct composite training rows at epochs four and eight (Table~\ref{tab:full_training_fit}). Each of the six shared and six wide-only multisets contributes 1,296 rows. At epoch four, the full shared set yielded 99.95\% narrow and 96.03\% wide final accuracy, while the wide-only set yielded 95.54\%. One shared and two wide-only multisets scored below 95\% in the wide arm. Take and Drop accounted for 527 of the wide arm's 656 errors across its training multisets. At epoch eight, both arms answered every evaluated training row correctly. The supplement gives counts for every multiset and terminal operation.
+
+\begin{table*}[t]
+\centering
+\caption{Post hoc Gemma 848/44448 fit audit. Entries under N and W are final-answer error counts for narrow and wide. The seen check uses free generation on one training multiset. The held-out evaluation supplies both correct intermediate states.}
+\label{tab:gemma_operator_fit}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+& \multicolumn{5}{c}{Seen check} & \multicolumn{5}{c}{Held-out, both states supplied}\\
+\cmidrule(lr){2-6}\cmidrule(lr){7-11}
+& & \multicolumn{2}{c}{Epoch 4} & \multicolumn{2}{c}{Epoch 8} & & \multicolumn{2}{c}{Epoch 4} & \multicolumn{2}{c}{Epoch 8}\\
+Terminal operation & Rows & N & W & N & W & Rows & N & W & N & W\\
+\midrule
+\RevisionFitRows
+\bottomrule
+\end{tabular}
+
+\medskip
+\caption{Post hoc free-generation final accuracy on distinct composite training rows for Gemma 848/44448. Each scope contains six input multisets. Scores are percentages with correct counts in parentheses.}
+\label{tab:full_training_fit}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrr}
+\toprule
+Scope & Arm & Rows & Epoch 4 & Epoch 8\\
+\midrule
+\RevisionTrainingFitRows
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Post hoc second-state generation and repair counts}
+\label{app:revision}
+\begin{table*}[t]
+\centering
+\caption{Post hoc second-state exact match given the correct first state at epoch four. N and W are narrow and wide accuracies in percent. $\Delta$ is wide minus narrow in percentage points, with a 95\% paired-program interval.}
+\label{tab:direct_second}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lllrrrrrrrrrr}
+\toprule
+ & & & \multicolumn{5}{c}{All held-out rows} & \multicolumn{5}{c}{Fixed unseen transitions}\\
+\cmidrule(lr){4-8}\cmidrule(lr){9-13}
+Split & Model & Order & Rows & N & W & $\Delta$ & Interval & Rows & N & W & $\Delta$ & Interval\\
+\midrule
+\RevisionDirectRows
+\bottomrule
+\end{tabular}
+\end{table*}
+
+We supply the correct first state on every row and score exact second-state accuracy. For each split, the fixed subset uses the same ordered rows for every arm, training order and checkpoint family. It retains a row when the exact second operation and its correct argument are absent from the union of the two fine-tuning sets, counting both compound positions and atomic examples. We draw 10,000 paired resamples of test programs, retaining all relevant rows from each sampled program. When programs contribute different numbers of subset rows, each resample divides the summed net correct count by its own number of retained rows. The intervals describe test-program variation given the fitted models and the held-out input multisets.
+
+\begin{table*}[t]
+\centering
+\caption{Post hoc count reconstruction of the prespecified four-epoch $R$. Wrong $s_2$ counts naturally incorrect second states. Rescue counts incorrect final answers that become correct after supplying $s_2$, and Hurt counts correct answers that become incorrect. $R$ subtracts the wide arm's net rescues from the narrow arm's and divides by the full test set size, in percentage points. Every rescue in these pairs occurred on a row with a naturally incorrect second state.}
+\label{tab:repair_counts}
+\small
+\begin{tabular}{lllrrrrrrrr}
+\toprule
+ & & & & \multicolumn{3}{c}{Narrow} & \multicolumn{3}{c}{Wide} &\\
+\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+Split & Model & Order & Rows & Wrong $s_2$ & Rescue & Hurt & Wrong $s_2$ & Rescue & Hurt & $R$\\
+\midrule
+\RevisionRepairRows
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Table~\ref{tab:second_ops} partitions the fixed subset by second operation. Sort contributed 193 of 239 net wins for Gemma 848/44448 and 55 of 62 for Qwen 1143/54743. On Gemma 1143/44743, keeping even and odd entries yielded 201 net wins combined, partly offset by losses on other operations. On the same split with order 54743, keeping odd entries alone contributed 197 of 393 net wins. Keeping positive and keeping odd entries each changed direction across the two Gemma 848 orders. The total differences in Table~\ref{tab:direct_second} thus combine gains and losses across operations.
+
+\begin{table*}[t]
+\centering
+\caption{Post hoc second-state accuracy by second operation, measured on the fixed unseen-transition subset at epoch four with the first state supplied. N and W are accuracies in percent. Net is wide minus narrow correct examples. $C$ is that count divided by the size of the pair's fixed subset, in percentage points.}
+\label{tab:second_ops}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}[t]{llrrrrr}
+\toprule
+Pair & Operator & Rows & N & W & Net & $C$\\
+\midrule
+\RevisionOperatorA
+\bottomrule
+\end{tabular}\hfill
+\begin{tabular}[t]{llrrrrr}
+\toprule
+Pair & Operator & Rows & N & W & Net & $C$\\
+\midrule
+\RevisionOperatorB
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Each held-out multiset contributes 12 permutations per program before filtering for unseen transitions. In Table~\ref{tab:second_orbits}, all leave-one-out gaps on the fixed subset are positive (0.60--13.04 points). On split 1143, one multiset gives a negative gap under Qwen order 54743 and Gemma order 44743. The supplement records row counts and arm accuracies for each orbit, along with the full-set gaps and the repair contrast after each omission.
+
+\begin{table*}[t]
+\centering
+\caption{Post hoc sensitivity to the held-out input multiset. Each cell shows wide minus narrow second-state accuracy on the fixed unseen-transition rows within that orbit, then the gap after omitting that orbit, in percentage points. The correct first state is supplied in both arms. The lower panel gives the input multiset for each orbit.}
+\label{tab:second_orbits}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lllrrrrrr}
+\toprule
+Split & Model & Order & Orbit 1 & Orbit 2 & Orbit 3 & Orbit 4 & Orbit 5 & Orbit 6\\
+\midrule
+\RevisionOrbitRows
+\midrule
+\multicolumn{3}{l}{Split and multiset}\\
+\RevisionOrbitKeys
+\bottomrule
+\end{tabular}
+\end{table*}
 
 \end{document}
