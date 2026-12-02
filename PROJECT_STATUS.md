@@ -6,7 +6,7 @@
 
 **Gemma 848 / `44448` 事后诊断已完成。** 两臂从同一检查点复跑八轮并逐题复现原第四轮。已见题均达到 100%，给对两步真值后的末答差从 −5.01 翻到 +0.87 pp。宽组的 298 道切片末步错误全部消失。固定题对的状态替换跟随差从 −7.61 回升至 −3.02 pp。正文和附录已纳入诊断，原四轮仍为主终点。 [诊断结果](research/COVERAGE_RECHECK_RESULTS.md#gemma-848-八轮事后诊断)
 
-**建议按主会 `General` 投稿，待作者确认稿件和披露。** 匿名稿已更新摘要和引言。官方模板编译通过，正文章节交叉引用已核对，正文五页、全文九页。匿名 ZIP 已从空目录 CPU 重建。作者需核查稿件与 AI 使用披露、确认正式作者名单和 OpenReview 账号，再决定提交。北京时间 2027-01-15 19:59 截止摘要，01-23 19:59 截止全文。 [投稿判断](research/SUBMISSION_REVIEW.md#12-月-2-日的投稿判断) · [匿名稿 PDF](runs/icml_submission/icml_2027_draft.pdf) · [匿名复现 ZIP](runs/icml_submission/icml_2027_supplement.zip)
+**建议按主会 `General` 投稿，待作者确认稿件和披露。** 8 页结构已整合为第 1–7 节、正文三图三表。Table 3 汇总等配额标注的敏感性，相关工作与讨论独立成节，参考文献增至 26 篇。官方模板编译通过，正文约 7.6 页，全文 12 页。匿名 ZIP 已从空目录 CPU 重建。作者需核查稿件与 AI 使用披露、确认正式作者名单和 OpenReview 账号，再决定提交。北京时间 2027-01-15 19:59 截止摘要，01-23 19:59 截止全文。 [投稿判断](research/SUBMISSION_REVIEW.md#12-月-2-日的投稿判断) · [匿名稿 PDF](runs/icml_submission/icml_2027_draft.pdf) · [匿名复现 ZIP](runs/icml_submission/icml_2027_supplement.zip)
 
 英文稿补齐 Methods、Discussion 和复现说明，完成内部预审。602、848 的训练顺序复核于 18:46 完成，八臂审计通过。四个新配对给对第二步后覆盖差均缩小，602 为 3.46、4.23 pp，848 为 0.41、0.47 pp，达到预设标准。英文稿纳入新结果，复现包包括新顺序的逐题产物。 [逐顺序结果](research/COVERAGE_RECHECK_RESULTS.md#同划分换训练顺序) · [英文稿](research/STEP_LABEL_PAPER_DRAFT.md) · [复现说明](research/REPRODUCIBILITY.md) · [预审](research/SUBMISSION_REVIEW.md)
 

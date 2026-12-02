@@ -77,4 +77,11 @@ The December 1 anonymous archive contained 203 files. Its clean extraction at `r
 
 The updated anonymous archive at `runs/icml_submission/icml_2027_supplement.zip` contains 211 files, including the per-row Gemma 848 eight-epoch evaluations and the post hoc summary. Two clean CPU extractions rebuilt the historical and primary replication results and matched the new summary byte for byte. The archive passes the ZIP integrity and SHA-256 checks. The first verification attempt stopped at a training-row fingerprint assertion for the historical string validation. The archived inputs matched the previous successful extraction byte for byte, and the same assertion passed in an isolated rerun and in both complete clean rebuilds. See the packaged README for the CPU and CUDA commands. [Verification log](../runs/icml_submission/13_4_gemma_848_verification_retry.log) · [Independent clean rebuild](../runs/icml_submission/13_4_gemma_848_clean_repeat.log)
 
-Build the anonymous manuscript with `sh experiments/13_1_build_icml_pdf.sh`. It verifies the official template archive in `.cache/icml2027/icml2027.zip` and uses the local TeX package search path `.cache/icml2027/texmf/tex/latex/`. On a minimal TeX Live installation, the needed `eso-pic`, `forloop`, and `caption` package trees can be extracted from the corresponding TeX Live archive packages. The draft, per-build log, and rendered page previews are in `runs/icml_submission/`.
+Generate Figure 3 from the audited `12_3_results.json`, `12_4_gemma_848_results.json`, and `10_2_string_extension.json` summaries before building the anonymous manuscript. The plotting script uses Matplotlib (verified with 3.10.9) and writes a vector PDF and a 300 DPI PNG to `runs/icml_submission/`. Run from the repository root with the existing CPU environment.
+
+```sh
+runs/icml_submission/.venv_cpu/bin/python -B experiments/13_5_plot_convergence_extensions.py
+sh experiments/13_1_build_icml_pdf.sh
+```
+
+The build verifies the official template archive in `.cache/icml2027/icml2027.zip` and uses the local TeX package search path `.cache/icml2027/texmf/tex/latex/`. On a minimal TeX Live installation, the needed `eso-pic`, `forloop`, and `caption` package trees can be extracted from the corresponding TeX Live archive packages. The draft, per-build log, and rendered page previews are in `runs/icml_submission/`.

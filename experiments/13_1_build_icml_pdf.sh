@@ -11,6 +11,7 @@ printf '%s  %s\n' '52384a2a4f32e562755e44ced55a58f857f8706425f2f04904190f6135318
 unzip -j "$trial_style" '*.sty' icml2027.bst -d "$trial_build"
 cp research/icml2027/main.tex research/icml2027/replication.tex "$trial_build/"
 cp runs/terminal_mechanism/9_4_figure_1.png "$trial_build/coverage_repairs.png"
+cp "$trial_root/convergence_extensions.pdf" "$trial_build/"
 trial_destination="$PWD/$trial_root/icml_2027_draft.pdf"
 cd "$trial_build"
 latexmk -pdf -halt-on-error -interaction=nonstopmode main.tex > latexmk.log 2>&1

@@ -42,4 +42,10 @@
 
 12 月 2 日，按作者提供的英文稿更新摘要和引言，核对主要数字、末步暴露审计和输入替换对照的适用范围。概念协议图引用暂省略。用 `sh experiments/13_1_build_icml_pdf.sh` 重新编译匿名稿并检查排版，第 2–6 节交叉引用均已解析，正文五页，含参考文献和附录共九页。 [匿名稿](../runs/icml_submission/icml_2027_draft.pdf) · [稿件校验值](../runs/icml_submission/icml_2027_draft.sha256)
 
+12 月 2 日，按 8 页蓝图加入纯 TikZ 协议图，改写第 2–3 节，并在附录 C 将条件子集修复对比记为 `R_unseen`。保留逐分组的预设复现门槛，将 `Repair 2` 与 `Both` 的接近限定为宽减窄末答差。用 `sh experiments/13_1_build_icml_pdf.sh` 编译并检查双栏版面，Figure 1 位于第 2 页，Figure 2 和 Table 1 位于第 4 页。正文延伸至第六页，全文九页。 [匿名稿](../runs/icml_submission/icml_2027_draft.pdf) · [稿件校验值](../runs/icml_submission/icml_2027_draft.sha256)
+
+12 月 2 日，改写第 4 节，将附录 E 的末步暴露表原样移入正文为 Table 2。Figure 3 从三份已审计的结果摘要在 CPU 重绘，字符串面板涵盖第 4、6、8 轮的双真状态与状态替换结果。核对了切片与后缀错误、末步扫描和排序的净胜贡献，并区分全量残差和固定替换题对的跟随差。官方模板下 Table 2 位于第 5 页，Figure 3 位于第 6 页，正文延伸至第七页，全文十页。 [图表重建](REPRODUCIBILITY.md#icml-submission-staging) · [匿名稿](../runs/icml_submission/icml_2027_draft.pdf)
+
+12 月 2 日，完成第 5–7 节。Table 3 位于第 7 页，标注配额明确按划分计，附录 F 保留探针与预算。附录 G 明确 5.88 点是全量双真状态末答差的变化。以 12 篇原文补足三条相关工作脉络，共 26 篇。按官方作者指南复核披露的位置和内容，新增文献核对及图表修订的使用说明。官方模板下正文约 7.6 页，含参考文献和附录共 12 页。作者仍需完成最终核查。 [文献核查](LITERATURE.md#icml-第-6-节新增引用核查) · [作者指南](https://icml.cc/Conferences/2027/AuthorInstructions) · [AI 使用政策](https://icml.cc/Conferences/2027/UseOfGenerativeAIByAuthors) · [匿名稿](../runs/icml_submission/icml_2027_draft.pdf)
+
 12 月 2 日，根据导师意见加入 Gemma 848 / `44448` 的八轮事后诊断。两步真值残差由 −5.01 翻到 +0.87 pp，替换跟随差仍为 −3.02 pp。第四轮保留为主终点。诊断写入正文和附录 G，新稿正文五页、全文九页，新增数值与逐题汇总匹配。更新的匿名 ZIP 已从两个空目录完成 CPU 重建。 [诊断结果](COVERAGE_RECHECK_RESULTS.md#gemma-848-八轮事后诊断) · [英文匿名稿](../runs/icml_submission/icml_2027_draft.pdf) · [复现说明](REPRODUCIBILITY.md#icml-submission-staging)

@@ -102,3 +102,11 @@
 - Dziri 等 §3.2.3 根据模型生成的计算图比较单步运算错误、传播错误和恢复错误。本文提供由参考算子确定的状态，再比较同一测试题在供给状态前后的宽窄差。 [NeurIPS 2023](https://proceedings.neurips.cc/paper_files/paper/2023/hash/deb3c28192f979302c157cb653c15e90-Abstract-Conference.html) · [计算图分析](https://arxiv.org/html/2305.18654#S3.SS2.SSS3)
 - Chang 等用在已见上下文中表现相同的输入片段定义函数等价证据，并分析由此可达的测试输入。本文的精确转移审计记录操作及其完整入参，相关片段和函数规律仍可能解释两组都未见的题。 [arXiv v3](https://arxiv.org/html/2505.20278v3#S3)
 - Ma 与 Anand 在给输入输出例子合成程序的任务中改变训练数据的不可约程度。本文给定程序，固定其训练集合，改变原始输入支持并核验每个状态和末答。 [arXiv](https://arxiv.org/abs/2611.38365)
+
+### ICML 第 6 节新增引用核查
+
+2026-12-02，核对 12 篇原文中的对应方法或结果，并核对出版记录。新增条目均在匿名稿第 6 节引用。
+
+- 组合泛化基准与覆盖。SCAN 与 COGS 构造未见的命令或语法组合，CFQ 控制原子差异并改变组合差异，长度外推检验更长实例。 [SCAN](https://proceedings.mlr.press/v80/lake18a.html) · [COGS](https://aclanthology.org/2020.emnlp-main.731/) · [CFQ](https://arxiv.org/abs/1912.09713) · [长度外推](https://proceedings.neurips.cc/paper_files/paper/2022/hash/fb7451e43f9c1c35b774bcfad7a5714b-Abstract-Conference.html)
+- 中间状态与干预。Scratchpads 和 CoT 提供可见中间输出，提示偏差实验揭示解释的忠实度局限，互换干预则检验模型内部表征。 [Scratchpads](https://arxiv.org/abs/2112.00114) · [CoT prompting](https://arxiv.org/abs/2201.11903) · [Turpin 等](https://arxiv.org/abs/2305.04388) · [Geiger 等](https://arxiv.org/abs/2106.02997)
+- 过程监督与步骤级评估。Uesato 等和 Lightman 等比较过程与结果反馈，Math-Shepherd 自动构造逐步监督，ProcessBench 评估定位首个错误步骤。 [Uesato 等](https://arxiv.org/abs/2211.14275) · [Lightman 等](https://arxiv.org/abs/2305.20050) · [Math-Shepherd](https://aclanthology.org/2024.acl-long.510/) · [ProcessBench](https://aclanthology.org/2025.acl-long.50/)
